@@ -20,6 +20,33 @@ bool passport_host_accepts_takeover(passport_host_role_t active)
     return active == PASSPORT_HOST_ROLE_SECONDARY;
 }
 
+uint16_t passport_host_adv_interval(bool connected, bool fast, passport_host_role_t role,
+                                    bool has_candidate, bool paused)
+{
+    if (!connected) return fast ? PASSPORT_ADV_FAST : PASSPORT_ADV_IDLE;
+    if (has_candidate || paused || !passport_host_accepts_takeover(role)) return 0;
+    return PASSPORT_ADV_TAKEOVER;
+}
+
+bool passport_host_ready(bool encrypted, bool app_attached, bool events, bool audio)
+{
+    return encrypted && app_attached && events && audio;
+}
+
+bool passport_host_warn(passport_host_warning_t *state, uint32_t now_ms, bool ready, bool attempted)
+{
+    if (ready) {
+        state->last_ready_ms = now_ms;
+        state->warned = false;
+        return false;
+    }
+    if (!attempted && (state->warned || now_ms - state->last_ready_ms < PASSPORT_SETUP_TIMEOUT_MS)) {
+        return false;
+    }
+    state->warned = true;
+    return true;
+}
+
 passport_host_decision_t passport_host_arbitrate(
     passport_host_role_t active,
     passport_host_role_t candidate

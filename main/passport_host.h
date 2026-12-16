@@ -37,6 +37,41 @@ bool passport_host_parse_role(const uint8_t *payload, size_t len, passport_host_
 // preferred host can still reach it and take over.
 bool passport_host_accepts_takeover(passport_host_role_t active);
 
+// GAP advertising intervals in 0.625 ms units (Apple QA1931). Zero is silent.
+#define PASSPORT_ADV_FAST 32      // 20 ms
+#define PASSPORT_ADV_IDLE 244     // 152.5 ms
+#define PASSPORT_ADV_TAKEOVER 668 // 417.5 ms
+#define PASSPORT_FAST_WINDOW_MS 30000
+#define PASSPORT_SETUP_TIMEOUT_MS 30000
+#define PASSPORT_RESUBSCRIBE_MS 10000
+
+// A short connection interval for voice. The peripheral can skip three
+// idle connection events without renegotiating the link on each keypress.
+#define PASSPORT_ITVL_MIN 12U  // 1.25 ms units
+#define PASSPORT_ITVL_MAX 24U
+#define PASSPORT_IDLE_LATENCY 3U
+#define PASSPORT_TIMEOUT 500U  // 10 ms units
+
+static inline bool passport_link_needs_update(uint16_t interval, uint16_t latency, uint16_t timeout)
+{
+    // Accept a central's lower latency. Do not chase power savings with
+    // repeated requests if the phone already gave us a good link.
+    return interval > PASSPORT_ITVL_MAX || latency > PASSPORT_IDLE_LATENCY || timeout < 400U;
+}
+
+uint16_t passport_host_adv_interval(bool connected, bool fast, passport_host_role_t role,
+                                    bool has_candidate, bool paused);
+
+// Restored subscriptions alone do not prove the app attached to this link.
+bool passport_host_ready(bool encrypted, bool app_attached, bool events, bool audio);
+
+// One automatic warning per outage. A deliberate key press gets immediate feedback.
+typedef struct {
+    uint32_t last_ready_ms;
+    bool warned;
+} passport_host_warning_t;
+bool passport_host_warn(passport_host_warning_t *state, uint32_t now_ms, bool ready, bool attempted);
+
 // Decide what happens when a second host declares its role.
 passport_host_decision_t passport_host_arbitrate(
     passport_host_role_t active,

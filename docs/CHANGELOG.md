@@ -6,6 +6,53 @@
 
 ## Unreleased
 
+- The Passport plays a short tone for a received message and two rising tones for a saved log.
+  Two falling tones signal a failed request, a rejected log or an unavailable host.
+  The companion app can show a membership or quota notice on the Passport.
+  Automatic reconnection gets 30 seconds and produces at most one warning per outage.
+  An unsuccessful button attempt gives immediate feedback. All tones follow speaker volume.
+  Hold DOWN during reconnection to wait for the app to accept logs. Recording starts after the cue.
+  Releasing early cancels the attempt. Each rejected short recording gets its own failure cue.
+
+- Version 0.5 dims the display to 20% after 30 idle seconds and switches
+  off its backlight after 90 seconds. The first key still works. Bluetooth
+  and the keys remain available. The radio uses main-crystal modem sleep.
+  The CPU can scale from 160 to 80 MHz at idle. Voice workers sleep between
+  turns and release the codec and I2S after six quiet seconds.
+- Retry capability announcements during attachment if the app misses the first
+  notification. Release playback if audio stops arriving for five seconds.
+
+- Version 0.4 replaces the task list with a paged Daily Insight. Tap UP to
+  switch goal periods and DOWN to turn the page. Hold UP to talk to HQ or
+  DOWN to save a log without a reply. Today's Passport logs appear immediately,
+  newest first, one compact card per log. Tap DOWN to move between entries.
+  The app retains the full transcripts and adds its daily insight when available.
+  Requires a compatible TheGreatMe app.
+
+- Fix a screen freeze while drawing HQ replies. Reserve 32 KB for LVGL and
+  update the blinking cursor without rebuilding the conversation every tick.
+  A reply or playback ends the typing indicator. Allow another attempt after
+  30 seconds of transcription or 60 seconds of waiting for HQ without
+  disconnecting Bluetooth. Late replies still appear.
+
+- Reduce the Bluetooth task's stack usage during encrypted reconnection.
+  Send speaker and display capabilities after the role write returns.
+
+- Restart interrupted BLE advertising automatically. On startup and after a
+  disconnect, advertise every 20 ms for 30 seconds, then every 152.5 ms.
+  Release an incomplete app connection after 30 seconds. If a ready link
+  loses a voice subscription, allow 10 seconds for it to recover. An idle
+  app with both encrypted subscriptions is exempt from the setup timeout.
+  On links with a short timeout or unsuitable timing, request a 15–30 ms
+  interval, peripheral latency of three and a five-second supervision timeout.
+  Keep a stable link when the central chooses a lower latency.
+  Retry temporary negotiation conflicts up to twice without dropping the link.
+
+- Update the terminal to version 0.3 and add a volume percentage and bar in
+  Settings. UP/DOWN adjusts reply and recording-cue volume in 10% steps from
+  mute to 100%; the choice is saved after a short pause and restored on restart.
+  OK still changes theme; double-OK now returns from Settings.
+
 - Exchange BLE identity keys when pairing with an iPhone, so the Passport still
   recognizes the phone after iOS rotates its private address (whenever
   Bluetooth is toggled and about every 15 minutes). Reconnecting no longer

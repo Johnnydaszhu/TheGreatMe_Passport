@@ -4,8 +4,8 @@
 
 # TheGreatMe Passport
 
-这套开源固件把 FoloToy AI Passport 变成 TheGreatMe 的随身任务与语音终端：显示目标和
-今日任务，向总部发送语音，并通过 iPhone、iPad 或 Mac 上的 TheGreatMe 接收文字与
+这套开源固件把 FoloToy AI Passport 变成 TheGreatMe 的随身语音终端：显示目标和
+今日洞察，记录日志、向总部发送语音，并通过 iPhone、iPad 或 Mac 上的 TheGreatMe 接收文字与
 语音回复。
 
 ![AI Passport 终端按键说明](assets/images/thegreatme-passport-terminal-callouts-zh-cn-16x9.png)
@@ -36,11 +36,19 @@ https://github.com/Johnnydaszhu/TheGreatMe_Passport
 ## 日常操作
 
 - 长按左侧按键开机或关机。
+- 空闲 30 秒后屏幕变暗，90 秒后关闭背光，蓝牙保持可用。长按 ↑ 或 ↓ 可直接开始录音，
+  点按方向键则同时亮屏并切换目标或日志。
 - 长按**上键**与总部对话；总部语音播放时短按上键可立即停止。
-- 长按**下键**记录并整理任务。
-- 短按**上键/下键**切换任务。
+- 长按 **↓** 记录日志，原话进入备忘。总部不回复，也不会创建任务或提醒。
+- 主屏单击 **↑** 循环切换年度、月度和本周目标。
+- 主屏单击 **↓** 翻阅今日洞察，末页再按一次回到首页。当天用下键记录的日志按时间倒序显示，
+  每条日志只占一张卡，开头标明时间。手机或 Mac 在本地精简口头语和重复短句，省略处标「…」。
+  App 已生成的今日洞察排在日志后面。设备最多显示 32 张卡，完整日志保留在 App 里。
+  日志和洞察需配合新版「伟大的我」。
 - 短按**确定键**切换主题；双击确定键才进入设置页面。也可以在 TheGreatMe 设置中自选
   屏幕颜色。
+- 在设置页，短按**上键/下键**增减音量，每次 10%（0% 为静音）；短按**确定键**切换主题，
+  双击**确定键**返回。调整后稍候即自动保存，重启后回复语音和录音提示音都沿用该音量。
 
 ## 输出与安全
 
@@ -48,7 +56,7 @@ https://github.com/Johnnydaszhu/TheGreatMe_Passport
 - `build/FoloToy-AI-Passport.bin`：用于安全应用分区烧录的固件。
 - 不要擦除已经配置的 Passport，必须保留设备身份和永久 Recovery。
 
-任务同步、语音识别、AI 回复和语音播放需要 iPhone、iPad 或 Mac 上的 TheGreatMe。详细的环境配置、
+目标和洞察同步、语音识别、AI 回复和语音播放需要 iPhone、iPad 或 Mac 上的 TheGreatMe。详细的环境配置、
 协议、硬件和贡献文档位于 [`docs/`](docs/)。本项目基于
 [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport)，采用
 [MIT License](LICENSE)。
