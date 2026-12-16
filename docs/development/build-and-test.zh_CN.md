@@ -4,6 +4,8 @@
 
 # 构建与验证（Build & Test）
 
+本页说明原版 C3 的构建流程。ESP32-S3 请看 [M5Stack 构建与安装指南](../../boards/m5stack/README.zh_CN.md)。
+
 使用 ESP-IDF 5.5.3。全新机器或缺少工具链时，先按
 [环境引导](environment-setup.zh_CN.md)完成安装。
 

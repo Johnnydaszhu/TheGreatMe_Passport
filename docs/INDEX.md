@@ -17,6 +17,7 @@ Use this page to discover repository documentation. `authoritative` documents de
 | [development/README.md](development/README.md) | Engineering-document index | authoritative |
 | [development/agent-guide.md](development/agent-guide.md) | AI-assisted development workflow | authoritative |
 | [development/environment-setup.md](development/environment-setup.md) | Clean-machine environment bootstrap for AI agents | authoritative |
+| [M5Stack](../boards/m5stack/README.md) | StopWatch and CoreS3 setup, controls and checks | authoritative |
 | [development/build-and-test.md](development/build-and-test.md) | Build and validation commands | authoritative |
 | [development/ble-recovery-compatibility.md](development/ble-recovery-compatibility.md) | Mini-program BLE firmware compatibility contract | authoritative |
 | [development/coding-conventions.md](development/coding-conventions.md) | C and firmware conventions | authoritative |

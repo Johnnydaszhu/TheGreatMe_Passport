@@ -3,6 +3,26 @@
 // 每项都注明"为什么是这个值",便于二次开发时判断能不能改。
 #pragma once
 
+#ifdef PASSPORT_M5STACK
+// M5Unified owns the pin map. CoreS3 uses the native landscape dimensions.
+// StopWatch exposes either the visible square or the padded driver surface.
+#define BSP_M5_WIDTH 320
+#define BSP_CORE_HEIGHT 240
+#define BSP_WATCH_VISIBLE 466
+#define BSP_WATCH_PADDED 468
+
+// A logical interval [a, b) covers [edge(a), edge(b)) on the panel.
+// Mapping any physical pixel back yields the same logical unit for touch.
+static inline int bsp_watch_edge(int logical, int size)
+{
+    return (logical * size + BSP_M5_WIDTH - 1) / BSP_M5_WIDTH;
+}
+
+static inline int bsp_watch_coord(int pixel, int size)
+{
+    return pixel * BSP_M5_WIDTH / size;
+}
+#else
 #include "driver/spi_master.h"
 #include "driver/i2c_types.h"
 #include "hal/adc_types.h"
@@ -78,3 +98,4 @@
 #define BSP_I2S_DIN          4       // 录音:codec → MCU
 // -1 = 功放使能脚未接 MCU(常通)。若你的板子接了,填对应 GPIO。
 #define BSP_I2S_PA_CTRL      (-1)
+#endif

@@ -4,13 +4,27 @@
 
 # TheGreatMe Passport
 
-这套开源固件把 FoloToy AI Passport 变成 TheGreatMe 的随身语音终端：显示目标和
-今日洞察，记录日志、向总部发送语音，并通过 iPhone、iPad 或 Mac 上的 TheGreatMe 接收文字与
-语音回复。
+把 ESP32 语音设备变成「伟大的我」随身终端。查看目标和今日洞察，随手记一条日志，或向总部提问。
+iPhone、iPad 或 Mac 上的 App 通过蓝牙同步内容，负责语音识别和 AI 回复。
+
+## 选择设备
+
+| 硬件 | 工程 | 进度 |
+| --- | --- | --- |
+| FoloToy AI Passport | [ESP32-C3](#folotoy-ai-passport) | 原版固件，保留蓝牙 Recovery |
+| M5Stack StopWatch | [ESP32-S3 圆屏版](boards/m5stack/README.zh_CN.md) | 实验版，待真机验证 |
+| M5Stack CoreS3 和 CoreS3-SE | [ESP32-S3 横屏版](boards/m5stack/README.zh_CN.md) | 实验版，待真机验证 |
+
+![StopWatch 离屏预览，使用示例数据](assets/images/m5stack-stopwatch.png)
+
+**刷机前请选对型号。** StopWatch 和 CoreS3 的内存配置不同，分别按 [M5Stack 指南](boards/m5stack/README.zh_CN.md)
+编译。下面的步骤仅适用于 FoloToy。
+
+## FoloToy AI Passport
 
 ![AI Passport 终端按键说明](assets/images/thegreatme-passport-terminal-callouts-zh-cn-16x9.png)
 
-## 用一段 Prompt 完成搭建
+### 用一段 Prompt 完成搭建
 
 复制下面整段内容，发送给 Codex、Claude Code、Cursor 或其他 coding agent：
 
@@ -33,7 +47,7 @@ https://github.com/Johnnydaszhu/TheGreatMe_Passport
 除非我明确要求，否则不要改变产品功能，不要 git commit，也不要 push。
 ```
 
-## 日常操作
+### 日常操作
 
 - 长按左侧按键开机或关机。
 - 空闲 30 秒后屏幕变暗，90 秒后关闭背光，蓝牙保持可用。长按 ↑ 或 ↓ 可直接开始录音，
@@ -50,7 +64,7 @@ https://github.com/Johnnydaszhu/TheGreatMe_Passport
 - 在设置页，短按**上键/下键**增减音量，每次 10%（0% 为静音）；短按**确定键**切换主题，
   双击**确定键**返回。调整后稍候即自动保存，重启后回复语音和录音提示音都沿用该音量。
 
-## 输出与安全
+### 输出与安全
 
 - `build/FoloToy-AI-Passport-full.bin`：用于分发的已验证合并镜像。
 - `build/FoloToy-AI-Passport.bin`：用于安全应用分区烧录的固件。

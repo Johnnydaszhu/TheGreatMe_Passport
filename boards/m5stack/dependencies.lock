@@ -1,0 +1,38 @@
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 5.5.3
+  lvgl/lvgl:
+    component_hash: 184e532558c1c45fefed631f3e235423d22582aafb4630f3e8885c35281a49ae
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 9.5.0
+  m5stack/m5gfx:
+    component_hash: 41da6213540c5ee6428713d2f5f31a56216fe111f84b1595c575c5bf161f8c4e
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 0.3.1
+  m5stack/m5unified:
+    component_hash: 220a495101cb7cebe4ad297f90306b0ad6bbd120d088cd436993d65c45022abb
+    dependencies:
+    - name: m5stack/m5gfx
+      registry_url: https://components.espressif.com
+      require: private
+      version: '>=0.3.1'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 0.3.1
+direct_dependencies:
+- idf
+- lvgl/lvgl
+- m5stack/m5gfx
+- m5stack/m5unified
+manifest_hash: 243521cd743c6357c89e1ef0b19f03687519af16909c43677aa60c751c7a12f9
+target: esp32s3
+version: 2.0.0

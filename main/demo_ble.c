@@ -15,6 +15,10 @@
 #include "passport_settings.h"
 #include "bsp_audio.h"
 #include "bsp_display.h"
+#ifdef PASSPORT_M5STACK
+#include "bsp_battery.h"
+#include "passport_touch.h"
+#endif
 #include "esp_pm.h"
 #include "ui_pixel.h"
 
@@ -50,7 +54,10 @@
 void ble_store_config_init(void);
 
 static const char *TAG = "thegreatme_ble";
-static const char *DEVICE_NAME = "AI Passport";
+#ifndef PASSPORT_DEVICE_NAME
+#define PASSPORT_DEVICE_NAME "AI Passport"
+#endif
+static const char *DEVICE_NAME = PASSPORT_DEVICE_NAME;
 #define PASSPORT_UI_VERSION "0.5"
 LV_FONT_DECLARE(lv_font_terminal_zh_16);
 LV_FONT_DECLARE(lv_font_terminal_extra_16);
@@ -66,8 +73,19 @@ LV_FONT_DECLARE(lv_font_terminal_extra_16);
 #define VOICE_BAR_COUNT 7
 #define CONNECTION_SIGNAL_BAR_COUNT 4
 #define VOICE_FEEDBACK_MS 1600
+#ifdef PASSPORT_M5STACK
+#define CHAT_ANSWER_HEIGHT (s_round ? 70 : 60)
+#define CHAT_ANSWER_RECORDING_HEIGHT CHAT_ANSWER_HEIGHT
+#define PASSPORT_AUDIO_STACK 8192
+#define GOAL_KEY "A"
+#define LOG_KEY "B"
+#else
 #define CHAT_ANSWER_HEIGHT 120
 #define CHAT_ANSWER_RECORDING_HEIGHT 78
+#define PASSPORT_AUDIO_STACK 4096
+#define GOAL_KEY "↑"
+#define LOG_KEY "↓"
+#endif
 #define SPEAKER_CONTROL_SEQUENCE 0xFF
 #define SPEAKER_CONTROL_START 0xA0
 #define SPEAKER_CONTROL_END 0xA1
@@ -199,8 +217,8 @@ static const companion_copy_t companion_copies[] = {
         { "本周目标", "本月目标", "年度目标" },
         { "等待本周目标", "等待本月目标", "等待年度目标" },
         "今日洞察", "等待今日洞察", "↑ 切换目标  ↓ 翻页",
-        "长按 ↑总部对话 ↓记录日志", "你", "总部", "长按 ↑ 对话", "总部说话中",
-        "听写中", "总部输入中", "长按 ↑ 继续", "连接中断", "系统设置", "连接状态",
+        "长按 ↑总部对话 ↓记录日志", "你", "总部", "长按 " GOAL_KEY " 对话", "总部说话中",
+        "听写中", "总部输入中", "长按 " GOAL_KEY " 继续", "连接中断", "系统设置", "连接状态",
         "[等待 App 连接]", "● 已连接 %s", "固件版本", "主题选择",
         "音量", "上下:音量  确定:主题\n双击确定:返回", "● 录音中", "● 记录日志", "松开发送",
         "松开记录", "连接中", "● 等待 App 联动", "松开取消",
@@ -213,8 +231,8 @@ static const companion_copy_t companion_copies[] = {
         { "本週目標", "本月目標", "年度目標" },
         { "等待本週目標", "等待本月目標", "等待年度目標" },
         "今日洞察", "等待今日洞察", "↑ 切換目標  ↓ 翻頁",
-        "長按 ↑總部對話 ↓記錄日誌", "你", "總部", "長按 ↑ 對話", "總部說話中",
-        "聽寫中", "總部輸入中", "長按 ↑ 繼續", "連線中斷", "系統設定", "連線狀態",
+        "長按 ↑總部對話 ↓記錄日誌", "你", "總部", "長按 " GOAL_KEY " 對話", "總部說話中",
+        "聽寫中", "總部輸入中", "長按 " GOAL_KEY " 繼續", "連線中斷", "系統設定", "連線狀態",
         "[等待 App 連線]", "● 已連線 %s", "韌體版本", "主題選擇",
         "音量", "上下:音量  確定:主題\n雙擊確定:返回", "● 錄音中", "● 記錄日誌", "鬆開傳送",
         "鬆開記錄", "連線中", "● 等待 App 連動", "鬆開取消",
@@ -227,8 +245,8 @@ static const companion_copy_t companion_copies[] = {
         { "WEEKLY GOAL", "MONTHLY GOAL", "ANNUAL GOAL" },
         { "Waiting for weekly goal", "Waiting for monthly goal", "Waiting for annual goal" },
         "DAILY INSIGHT", "Waiting for today's insight", "↑ Goals   ↓ Pages",
-        "Hold ↑ HQ   ↓ Log", "YOU", "HQ", "Hold ↑ to talk", "HQ speaking",
-        "Transcribing", "HQ typing", "Hold ↑ to continue", "Connection lost", "SYSTEM SETTINGS",
+        "Hold ↑ HQ   ↓ Log", "YOU", "HQ", "Hold " GOAL_KEY " to talk", "HQ speaking",
+        "Transcribing", "HQ typing", "Hold " GOAL_KEY " to continue", "Connection lost", "SYSTEM SETTINGS",
         "CONNECTION", "[WAITING FOR APP]", "● %s CONNECTED", "FIRMWARE", "THEME",
         "VOLUME", "UP/DOWN: Volume  OK: Theme\nOKx2: Back", "● RECORDING", "● RECORDING LOG", "Release to send",
         "Release to log", "Connecting", "● WAITING FOR APP", "Release to cancel",
@@ -241,8 +259,8 @@ static const companion_copy_t companion_copies[] = {
         { "OBJETIVO SEMANAL", "OBJETIVO MENSUAL", "OBJETIVO ANUAL" },
         { "Esperando objetivo semanal", "Esperando objetivo mensual", "Esperando objetivo anual" },
         "IDEA DEL DÍA", "Esperando la idea de hoy", "↑ Metas   ↓ Páginas",
-        "Mantén ↑ HQ  ↓ Diario", "TÚ", "HQ", "Mantén ↑ para hablar", "HQ está hablando",
-        "Transcribiendo", "HQ está escribiendo", "Mantén ↑ para seguir", "Conexión perdida",
+        "Mantén ↑ HQ  ↓ Diario", "TÚ", "HQ", "Mantén " GOAL_KEY " para hablar", "HQ está hablando",
+        "Transcribiendo", "HQ está escribiendo", "Mantén " GOAL_KEY " para seguir", "Conexión perdida",
         "AJUSTES", "CONEXIÓN", "[ESPERANDO LA APP]", "● %s CONECTADO", "FIRMWARE", "TEMA",
         "VOLUMEN", "UP/DOWN: Vol.  OK: Tema\nOKx2: Volver", "● GRABANDO", "● GRABANDO", "Suelta para enviar",
         "Suelta para guardar", "Conectando", "● ESPERANDO LA APP", "Suelta para cancelar",
@@ -255,8 +273,8 @@ static const companion_copy_t companion_copies[] = {
         { "OBJECTIF SEMAINE", "OBJECTIF MENSUEL", "OBJECTIF ANNUEL" },
         { "Objectif semaine en attente", "Objectif mensuel en attente", "Objectif annuel en attente" },
         "IDÉE DU JOUR", "En attente du jour", "↑ Objectifs   ↓ Pages",
-        "Tenir ↑ HQ  ↓ Journal", "VOUS", "HQ", "Tenir ↑ pour parler", "HQ parle",
-        "Transcription", "HQ écrit", "Tenir ↑ pour continuer", "Connexion perdue", "RÉGLAGES",
+        "Tenir ↑ HQ  ↓ Journal", "VOUS", "HQ", "Tenir " GOAL_KEY " pour parler", "HQ parle",
+        "Transcription", "HQ écrit", "Tenir " GOAL_KEY " pour continuer", "Connexion perdue", "RÉGLAGES",
         "CONNEXION", "[APP EN ATTENTE]", "● %s CONNECTÉ", "FIRMWARE", "THÈME",
         "VOLUME", "UP/DOWN: Vol.  OK: Thème\nOKx2: Retour", "● ENREGISTREMENT", "● ENREGISTREMENT", "Relâcher pour envoyer",
         "Relâcher pour noter", "Connexion", "● APP EN ATTENTE", "Relâcher pour annuler",
@@ -269,8 +287,8 @@ static const companion_copy_t companion_copies[] = {
         { "WOCHENZIEL", "MONATSZIEL", "JAHRESZIEL" },
         { "Warte auf Wochenziel", "Warte auf Monatsziel", "Warte auf Jahresziel" },
         "TAGESIMPULS", "Warte auf Tagesimpuls", "↑ Ziele   ↓ Seiten",
-        "Halten ↑ HQ  ↓ Notiz", "DU", "HQ", "↑ halten zum Reden", "HQ spricht",
-        "Transkription", "HQ schreibt", "↑ halten für mehr", "Verbindung getrennt", "EINSTELLUNGEN",
+        "Halten ↑ HQ  ↓ Notiz", "DU", "HQ", GOAL_KEY " halten zum Reden", "HQ spricht",
+        "Transkription", "HQ schreibt", GOAL_KEY " halten für mehr", "Verbindung getrennt", "EINSTELLUNGEN",
         "VERBINDUNG", "[WARTE AUF APP]", "● %s VERBUNDEN", "FIRMWARE", "THEMA",
         "LAUTSTÄRKE", "UP/DOWN: Ton  OK: Thema\n2xOK: Zurück", "● AUFNAHME", "● NOTIZ AUFNEHMEN", "Loslassen zum Senden",
         "Loslassen zum Sichern", "Verbinden", "● WARTE AUF APP", "Loslassen: Abbruch",
@@ -283,8 +301,8 @@ static const companion_copy_t companion_copies[] = {
         { "주간 목표", "월간 목표", "연간 목표" },
         { "주간 목표 대기 중", "월간 목표 대기 중", "연간 목표 대기 중" },
         "오늘의 통찰", "오늘의 통찰 대기", "↑ 목표   ↓ 페이지",
-        "길게 ↑ 대화  ↓ 기록", "나", "HQ", "↑ 길게 대화", "HQ 말하는 중",
-        "받아쓰기 중", "HQ 입력 중", "↑ 길게 계속", "연결 끊김", "시스템 설정", "연결 상태",
+        "길게 ↑ 대화  ↓ 기록", "나", "HQ", GOAL_KEY " 길게 대화", "HQ 말하는 중",
+        "받아쓰기 중", "HQ 입력 중", GOAL_KEY " 길게 계속", "연결 끊김", "시스템 설정", "연결 상태",
         "[APP 대기]", "● %s 연결됨", "펌웨어 버전", "테마 선택",
         "음량", "UP/DOWN: 음량  OK: 테마\nOKx2: 돌아가기", "● 녹음 중", "● 기록 중", "놓아서 보내기",
         "놓아서 기록", "연결 중", "● APP 대기", "놓아서 취소",
@@ -297,8 +315,8 @@ static const companion_copy_t companion_copies[] = {
         { "今週の目標", "今月の目標", "年間目標" },
         { "今週の目標を待機", "今月の目標を待機", "年間目標を待機" },
         "今日の気づき", "今日の気づきを待機", "↑ 目標   ↓ 次のページ",
-        "長押し ↑ 会話  ↓ 記録", "あなた", "HQ", "長押し ↑ 会話", "HQが発話中",
-        "文字起こし中", "HQが入力中", "長押し ↑ 続ける", "接続が切れました", "システム設定", "接続状態",
+        "長押し ↑ 会話  ↓ 記録", "あなた", "HQ", "長押し " GOAL_KEY " 会話", "HQが発話中",
+        "文字起こし中", "HQが入力中", "長押し " GOAL_KEY " 続ける", "接続が切れました", "システム設定", "接続状態",
         "[APP待機]", "● %s接続済み", "ファームウェア", "テーマ選択",
         "音量", "上下: 音量  OK: テーマ\nOKx2: 戻る", "● 録音中", "● 記録中", "離して送信",
         "離して記録", "接続中", "● APP待機", "離してキャンセル",
@@ -318,6 +336,14 @@ static const companion_copy_t *copy_for_language(passport_language_t language)
 
 static const ble_uuid16_t service_uuid = BLE_UUID16_INIT(0xA2B0);
 
+#ifdef PASSPORT_M5STACK
+static bool s_round;
+static lv_obj_t *s_ring;
+static lv_obj_t *s_battery_label;
+static lv_obj_t *s_controls[3];
+static lv_obj_t *s_control_labels[3];
+static void update_controls(void);
+#endif
 static lv_obj_t *s_screen;
 static lv_obj_t *s_header_box;
 static lv_obj_t *s_brand_label;
@@ -995,6 +1021,12 @@ static void audio_task(void *argument)
             if (s_recording) {
                 s_recording = false;
                 s_audio_level = 0;
+#ifdef PASSPORT_M5STACK
+                // Release the capture port immediately when the user lets go.
+                xSemaphoreTake(s_codec_lock, portMAX_DELAY);
+                bsp_audio_standby();
+                xSemaphoreGive(s_codec_lock);
+#endif
                 atomic_store(&s_expected_receipt, s_ptt_route);
                 if (!notify_event("{\"event\":\"voice.end\"}\n")) {
                     atomic_store(&s_expected_receipt, PTT_ROUTE_NONE);
@@ -1761,11 +1793,14 @@ static void render_board(const passport_board_t *board)
     const char *goals[] = { board->week_goal, board->month_goal, board->year_goal };
     const companion_theme_t *theme = current_theme();
 
-    lv_label_set_text_fmt(s_goal_caption, "↑ %s", copy->goal_labels[s_scope_index]);
+    lv_label_set_text_fmt(s_goal_caption, GOAL_KEY " %s", copy->goal_labels[s_scope_index]);
     lv_label_set_text(
         s_goal_label,
         goals[s_scope_index][0] ? goals[s_scope_index] : copy->goal_placeholders[s_scope_index]
     );
+#ifdef PASSPORT_M5STACK
+    if (s_ring) lv_arc_set_value(s_ring, board->progress);
+#endif
     lv_bar_set_value(s_progress_bar, board->progress, LV_ANIM_ON);
     lv_label_set_text_fmt(s_progress_label, "%u%%", board->progress);
 
@@ -1776,11 +1811,14 @@ static void render_board(const passport_board_t *board)
     if (count) memcpy(page, s_insight.pages[index], sizeof(page));
     portEXIT_CRITICAL(&s_board_lock);
     if (count > 1) {
-        lv_label_set_text_fmt(s_insight_caption, "↓ %s  %u/%u", copy->insight_title, index + 1, count);
+        lv_label_set_text_fmt(s_insight_caption, LOG_KEY " %s  %u/%u", copy->insight_title, index + 1, count);
     } else {
-        lv_label_set_text_fmt(s_insight_caption, "↓ %s", copy->insight_title);
+        lv_label_set_text_fmt(s_insight_caption, LOG_KEY " %s", copy->insight_title);
     }
     const char *text = count ? page : copy->wait_insight;
+#ifdef PASSPORT_M5STACK
+    if (!count && !s_voice_ready) text = copy->voice_enable_hint;
+#endif
     if (strcmp(lv_label_get_text(s_insight_label), text) != 0) lv_label_set_text(s_insight_label, text);
     lv_obj_set_style_text_color(s_insight_label, lv_color_hex(count ? theme->primary : theme->secondary), 0);
 }
@@ -1873,6 +1911,9 @@ static void render_connection_signal(void)
         lv_obj_set_style_bg_color(s_connection_signal_bars[i], lv_color_hex(color), 0);
     }
     s_rendered_connection_signal = connected;
+#ifdef PASSPORT_M5STACK
+    s_rendered_revision = UINT32_MAX;
+#endif
 }
 
 static void render_settings(void)
@@ -1900,6 +1941,9 @@ static void render_settings(void)
 static void show_companion_page(companion_page_t page)
 {
     s_companion_page = page;
+#ifdef PASSPORT_M5STACK
+    update_controls();
+#endif
     if (page == COMPANION_PAGE_SETTINGS) {
         lv_obj_add_flag(s_header_box, LV_OBJ_FLAG_HIDDEN);
     } else {
@@ -1944,6 +1988,13 @@ static void render_voice_panel(uint32_t now)
     bool feedback = voice_feedback_active(now);
     bool visible = s_companion_page != COMPANION_PAGE_SETTINGS
                 && (s_ptt_active || s_recording || feedback);
+#ifdef PASSPORT_M5STACK
+    // Reserve the full middle of the face while recording. Keep the original
+    // page and its scroll position underneath, with no half-visible text.
+    lv_obj_set_flag(s_goal_card, LV_OBJ_FLAG_HIDDEN, visible || s_companion_page != COMPANION_PAGE_DASHBOARD);
+    lv_obj_set_flag(s_insight_card, LV_OBJ_FLAG_HIDDEN, visible || s_companion_page != COMPANION_PAGE_DASHBOARD);
+    lv_obj_set_flag(s_chat_card, LV_OBJ_FLAG_HIDDEN, visible || s_companion_page != COMPANION_PAGE_CONVERSATION);
+#endif
     if (!visible) {
         lv_obj_add_flag(s_voice_panel, LV_OBJ_FLAG_HIDDEN);
         if (s_companion_page == COMPANION_PAGE_CONVERSATION) {
@@ -1954,14 +2005,17 @@ static void render_voice_panel(uint32_t now)
     }
 
     const companion_theme_t *theme = current_theme();
+#ifdef PASSPORT_M5STACK
+    bool inline_conversation = false;
+#else
     bool inline_conversation = s_companion_page == COMPANION_PAGE_CONVERSATION
                             && s_ptt_route == PTT_ROUTE_CONVERSATION;
+#endif
     lv_obj_remove_flag(s_voice_panel, LV_OBJ_FLAG_HIDDEN);
     if (inline_conversation) {
         set_chat_answer_height(CHAT_ANSWER_RECORDING_HEIGHT);
         lv_obj_add_flag(s_chat_status_label, LV_OBJ_FLAG_HIDDEN);
-        // Keep the recording state in the user's right-hand lane. The HQ reply
-        // viewport contracts to end at y=241, above the recording lane.
+        // The original portrait display leaves a recording lane below the reply.
         lv_obj_set_pos(s_voice_panel, 48, 245);
         lv_obj_set_size(s_voice_panel, 176, 65);
         lv_obj_set_style_bg_opa(s_voice_panel, LV_OPA_TRANSP, 0);
@@ -1977,7 +2031,11 @@ static void render_voice_panel(uint32_t now)
         if (s_companion_page == COMPANION_PAGE_CONVERSATION) {
             set_chat_answer_height(CHAT_ANSWER_HEIGHT);
         }
+#ifdef PASSPORT_M5STACK
+        lv_obj_set_pos(s_voice_panel, 52, s_round ? 88 : 54);
+#else
         lv_obj_set_pos(s_voice_panel, 12, 176);
+#endif
         lv_obj_set_size(s_voice_panel, 216, 128);
         lv_obj_set_style_bg_color(s_voice_panel, lv_color_hex(theme->surface), 0);
         lv_obj_set_style_bg_opa(s_voice_panel, LV_OPA_COVER, 0);
@@ -1988,10 +2046,22 @@ static void render_voice_panel(uint32_t now)
         lv_obj_set_style_shadow_opa(s_voice_panel, theme->glow_opacity, 0);
         lv_obj_set_pos(s_voice_title, 10, 8);
         lv_obj_set_size(s_voice_title, 194, 26);
+#ifdef PASSPORT_M5STACK
+        lv_obj_set_style_text_align(s_voice_title, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_pos(s_voice_hint, 7, 87);
+        lv_obj_set_size(s_voice_hint, 200, 39);
+        lv_obj_set_style_text_align(s_voice_hint, LV_TEXT_ALIGN_CENTER, 0);
+        if (s_round) {
+            lv_obj_set_style_border_width(s_voice_panel, 0, 0);
+            lv_obj_set_style_bg_opa(s_voice_panel, LV_OPA_TRANSP, 0);
+            lv_obj_set_style_shadow_width(s_voice_panel, 0, 0);
+        }
+#else
         lv_obj_set_style_text_align(s_voice_title, LV_TEXT_ALIGN_LEFT, 0);
         lv_obj_set_pos(s_voice_hint, 10, 100);
         lv_obj_set_size(s_voice_hint, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
         lv_obj_set_style_text_align(s_voice_hint, LV_TEXT_ALIGN_LEFT, 0);
+#endif
     }
     bool routes_to_log = s_ptt_route == PTT_ROUTE_LOG;
     if (s_recording) {
@@ -2085,6 +2155,15 @@ static void update_backlight(uint32_t now, bool active)
 static void tick(lv_timer_t *timer)
 {
     (void)timer;
+#ifdef PASSPORT_M5STACK
+    static uint32_t last_battery_ms;
+    if (!last_battery_ms || lv_tick_elaps(last_battery_ms) >= 60000) {
+        last_battery_ms = lv_tick_get();
+        int soc = bsp_battery_soc();
+        if (soc >= 0 && soc <= 100) lv_label_set_text_fmt(s_battery_label, "%d%%", soc);
+        else lv_label_set_text(s_battery_label, "");
+    }
+#endif
     uint32_t revision;
     passport_board_t board = board_load(&revision);
     if (board.language != s_ui_language) {
@@ -2151,12 +2230,168 @@ static lv_obj_t *make_value_label(lv_obj_t *parent, int x, int y, int width, int
     return label;
 }
 
+#ifdef PASSPORT_M5STACK
+static void place(lv_obj_t *obj, int x, int y, int w, int h)
+{
+    lv_obj_set_pos(obj, x, y);
+    lv_obj_set_size(obj, w, h);
+}
+
+static void touch_text(lv_obj_t *label, int x, int y, int w, int h)
+{
+    place(label, x, y, w, h);
+    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_DOTS);
+}
+
+static void update_controls(void)
+{
+    static const char *const titles[][4] = {
+        [PASSPORT_LANGUAGE_ZH_HANS] = {"A 按住说", "B 按住记", "设置", "返回"},
+        [PASSPORT_LANGUAGE_ZH_HANT] = {"A 長按說", "B 長按記", "設定", "返回"},
+        [PASSPORT_LANGUAGE_EN] = {"Hold A\nTalk", "Hold B\nLog", "Settings", "Back"},
+        [PASSPORT_LANGUAGE_ES] = {"Mantén A\nHablar", "Mantén B\nDiario", "Ajustes", "Volver"},
+        [PASSPORT_LANGUAGE_FR] = {"Tenir A\nParler", "Tenir B\nNote", "Réglages", "Retour"},
+        [PASSPORT_LANGUAGE_DE] = {"A halten\nReden", "B halten\nNotiz", "Optionen", "Zurück"},
+        [PASSPORT_LANGUAGE_KO] = {"A 길게\n대화", "B 길게\n기록", "설정", "돌아가기"},
+        [PASSPORT_LANGUAGE_JA] = {"A 長押し\n会話", "B 長押し\n記録", "設定", "戻る"},
+    };
+    const char *const *labels = titles[s_ui_language];
+    bool settings = s_companion_page == COMPANION_PAGE_SETTINGS;
+    lv_label_set_text(s_control_labels[0], settings ? "+" : labels[0]);
+    lv_label_set_text(s_control_labels[1], settings ? "-" : labels[1]);
+    lv_label_set_text(s_control_labels[2], labels[settings ? 3 : 2]);
+    if (s_ring) lv_obj_set_flag(s_ring, LV_OBJ_FLAG_HIDDEN, s_companion_page != COMPANION_PAGE_DASHBOARD);
+}
+
+// Reflow the existing terminal objects. The narrow ends of the watch carry
+// the brand and settings, leaving the widest chords for the actual content.
+static void layout_touch_screen(lv_obj_t *version)
+{
+    s_round = lv_display_get_vertical_resolution(NULL) == 320;
+    const bool r = s_round;
+    if (r) {
+        s_ring = lv_arc_create(s_screen);
+        place(s_ring, 4, 4, 312, 312);
+        lv_obj_remove_style(s_ring, NULL, LV_PART_KNOB);
+        lv_obj_remove_flag(s_ring, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_style_pad_all(s_ring, 0, 0);
+        lv_obj_set_style_arc_width(s_ring, 5, LV_PART_MAIN);
+        lv_obj_set_style_arc_width(s_ring, 5, LV_PART_INDICATOR);
+        lv_arc_set_rotation(s_ring, 118);
+        lv_arc_set_bg_angles(s_ring, 0, 304);
+        lv_arc_set_range(s_ring, 0, 100);
+        lv_arc_set_value(s_ring, 0);
+        lv_obj_add_flag(s_progress_bar, LV_OBJ_FLAG_HIDDEN);
+    }
+    place(s_header_box, r ? 71 : 6, r ? 32 : 2, r ? 178 : 308, 21);
+    touch_text(s_brand_label, r ? 25 : 0, 1, 116, 20);
+    lv_label_set_long_mode(s_brand_label, LV_LABEL_LONG_MODE_SCROLL);
+    if (r) lv_obj_add_flag(s_status_label, LV_OBJ_FLAG_HIDDEN);
+    else touch_text(s_status_label, 117, 1, 119, 20);
+    for (unsigned i = 0; i < CONNECTION_SIGNAL_BAR_COUNT; ++i) {
+        lv_obj_set_x(s_connection_signal_bars[i], (r ? 2 : 240) + i * 6);
+    }
+    s_battery_label = make_terminal_label(s_header_box, "", 0, 0);
+    place(s_battery_label, r ? 139 : 268, 3, 38, 18);
+    lv_obj_set_style_text_font(s_battery_label, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_align(s_battery_label, LV_TEXT_ALIGN_RIGHT, 0);
+
+    place(s_goal_card, r ? 40 : 6, r ? 53 : 28, r ? 240 : 308, r ? 67 : 68);
+    touch_text(s_goal_caption, r ? 15 : 4, 1, r ? 149 : 234, 20);
+    lv_label_set_long_mode(s_goal_caption, LV_LABEL_LONG_MODE_SCROLL);
+    touch_text(s_progress_label, r ? 164 : 240, 0, 62, 24);
+    lv_obj_set_style_text_font(s_progress_label, &lv_font_montserrat_20, 0);
+    touch_text(s_goal_label, r ? 4 : 6, 24, r ? 232 : 294, 40);
+    if (!r) {
+        place(s_progress_bar, 6, 61, 294, 4);
+        lv_obj_set_style_text_line_space(s_goal_label, 1, 0);
+    }
+    lv_obj_add_flag(s_nav_label, LV_OBJ_FLAG_HIDDEN);
+
+    place(s_insight_card, r ? 39 : 6, r ? 124 : 99, r ? 242 : 308, r ? 108 : 93);
+    touch_text(s_insight_caption, 3, 2, r ? 236 : 300, 20);
+    touch_text(s_insight_label, 4, 26, r ? 234 : 298, r ? 80 : 64);
+    lv_obj_set_style_text_line_space(s_insight_label, 2, 0);
+    lv_obj_add_flag(s_footer_label, LV_OBJ_FLAG_HIDDEN);
+
+    place(s_chat_card, r ? 39 : 8, r ? 53 : 26, r ? 242 : 304, r ? 180 : 167);
+    int width = r ? 232 : 296;
+    place(s_chat_user_name_label, 4, 1, width - (r ? 24 : 0), 20);
+    place(s_chat_user_label, 4, 22, width, 38);
+    lv_label_set_long_mode(s_chat_user_label, LV_LABEL_LONG_MODE_DOTS);
+    lv_obj_set_pos(s_chat_hq_name_label, 4, 63);
+    place(s_chat_answer_view, 4, 84, width, r ? 70 : 60);
+    lv_obj_set_width(s_chat_answer_label, width);
+    place(s_chat_status_label, 4, r ? 157 : 146, width, 20);
+    lv_obj_set_style_text_align(s_chat_status_label, LV_TEXT_ALIGN_CENTER, 0);
+
+    place(s_settings_card, 0, 0, 320, r ? 320 : 240);
+    touch_text(s_settings_title_label, 70, r ? 29 : 5, 180, 20);
+    lv_obj_add_flag(s_settings_connection_title_label, LV_OBJ_FLAG_HIDDEN);
+    touch_text(s_settings_ble_label, 49, r ? 60 : 33, 222, 20);
+    lv_obj_add_flag(s_settings_firmware_title_label, LV_OBJ_FLAG_HIDDEN);
+    touch_text(version, 49, r ? 88 : 59, 222, 20);
+    passport_rect_t theme = passport_control(r, TOUCH_THEME);
+    touch_text(s_settings_theme_title_label, theme.x, theme.y, theme.w, 19);
+    touch_text(s_settings_theme_label, theme.x, theme.y + 20, theme.w, 20);
+    lv_obj_set_style_text_decor(s_settings_theme_label, LV_TEXT_DECOR_UNDERLINE, 0);
+    lv_obj_set_pos(s_settings_volume_title_label, 51, r ? 181 : 141);
+    place(s_settings_volume_label, 202, r ? 181 : 141, 65, 20);
+    place(s_settings_volume_bar, 51, r ? 209 : 169, 216, 7);
+    lv_obj_add_flag(s_settings_controls_label, LV_OBJ_FLAG_HIDDEN);
+
+    for (int i = 0; i < 3; ++i) {
+        passport_rect_t b = passport_control(r, (passport_key_t)(TOUCH_A + i));
+        s_controls[i] = make_terminal_box(s_screen, b.x, b.y, b.w, b.h);
+        lv_obj_set_style_radius(s_controls[i], r ? 14 : 4, 0);
+        s_control_labels[i] = make_terminal_label(s_controls[i], "", 0, 0);
+        lv_obj_set_style_text_align(s_control_labels[i], LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_center(s_control_labels[i]);
+    }
+}
+
+static void style_controls(const companion_theme_t *theme, passport_key_t key)
+{
+    for (unsigned i = 0; i < 3; ++i) {
+        bool down = key == TOUCH_A + i;
+        lv_obj_set_style_border_color(s_controls[i], lv_color_hex(theme->border), 0);
+        lv_obj_set_style_bg_color(s_controls[i], lv_color_hex(down ? theme->accent : theme->track), 0);
+        lv_obj_set_style_text_color(s_control_labels[i], lv_color_hex(down ? theme->background : theme->primary), 0);
+    }
+}
+
+static void style_touch_screen(const companion_theme_t *theme)
+{
+    lv_obj_set_style_text_color(s_battery_label, lv_color_hex(theme->primary), 0);
+    if (s_ring) {
+        lv_obj_set_style_arc_color(s_ring, lv_color_hex(theme->track), LV_PART_MAIN);
+        lv_obj_set_style_arc_color(s_ring, lv_color_hex(theme->accent), LV_PART_INDICATOR);
+    }
+    lv_obj_t *panels[] = {s_header_box, s_goal_card, s_insight_card, s_settings_card};
+    for (int i = 0; i < 4; ++i) {
+        if (!s_round && (i == 1 || i == 2)) continue;
+        lv_obj_set_style_border_width(panels[i], 0, 0);
+        lv_obj_set_style_shadow_width(panels[i], 0, 0);
+        lv_obj_set_style_bg_opa(panels[i], LV_OPA_TRANSP, 0);
+    }
+    style_controls(theme, TOUCH_NONE);
+}
+#endif
+
 static void apply_language(passport_language_t language)
 {
     const companion_copy_t *copy = copy_for_language(language);
     s_ui_language = language;
+#ifdef PASSPORT_M5STACK
+    update_controls();
+#endif
     lv_label_set_text(s_brand_label, copy->app_name);
+#ifdef PASSPORT_M5STACK
+    lv_label_set_text(s_status_label, "AI Passport");
+#else
     lv_label_set_text(s_status_label, copy->terminal_name);
+#endif
     lv_label_set_text(s_nav_label, copy->navigation);
     lv_label_set_text(s_footer_label, copy->footer);
     lv_label_set_text_fmt(s_chat_hq_name_label, "%s >", copy->hq_name);
@@ -2214,6 +2449,9 @@ static void apply_theme(void)
         lv_obj_set_style_shadow_width(boxes[i], theme->glow_opacity ? 5 : 0, 0);
         lv_obj_set_style_shadow_opa(boxes[i], theme->glow_opacity, 0);
     }
+#ifdef PASSPORT_M5STACK
+    style_touch_screen(theme);
+#endif
     lv_obj_set_style_bg_color(s_progress_bar, lv_color_hex(theme->track), LV_PART_MAIN);
     lv_obj_set_style_bg_color(s_progress_bar, lv_color_hex(theme->accent), LV_PART_INDICATOR);
     s_rendered_connection_signal = -1;
@@ -2263,7 +2501,7 @@ void demo_ble_enter(void)
     s_rendered_revision = UINT32_MAX;
     if (!s_codec_lock) s_codec_lock = xSemaphoreCreateMutex();
     if (s_codec_lock && !s_audio_task) {
-        xTaskCreate(audio_task, "passport_audio", 4096, NULL, 5, &s_audio_task);
+        xTaskCreate(audio_task, "passport_audio", PASSPORT_AUDIO_STACK, NULL, 5, &s_audio_task);
     }
     if (!s_speaker_queue) {
         s_speaker_queue = xQueueCreate(SPEAKER_QUEUE_DEPTH, sizeof(speaker_queue_item_t));
@@ -2271,7 +2509,7 @@ void demo_ble_enter(void)
         xQueueReset(s_speaker_queue);
     }
     if (s_speaker_queue && s_audio_task && !s_speaker_task) {
-        xTaskCreate(speaker_task, "passport_speaker", 4096, NULL, 5, &s_speaker_task);
+        xTaskCreate(speaker_task, "passport_speaker", PASSPORT_AUDIO_STACK, NULL, 5, &s_speaker_task);
     }
 
     s_screen = lv_obj_create(NULL);
@@ -2344,7 +2582,8 @@ void demo_ble_enter(void)
     s_settings_connection_title_label = make_terminal_label(s_settings_card, "连接状态", 10, 40);
     s_settings_ble_label = make_terminal_label(s_settings_card, "[等待 App 连接]", 10, 64);
     s_settings_firmware_title_label = make_terminal_label(s_settings_card, "固件版本", 10, 96);
-    make_terminal_label(s_settings_card, "AI Passport " PASSPORT_UI_VERSION, 10, 120);
+    lv_obj_t *version = make_terminal_label(s_settings_card, "AI Passport " PASSPORT_UI_VERSION, 10, 120);
+    (void)version; // Repositioned on touch displays.
     s_settings_theme_title_label = make_terminal_label(s_settings_card, "主题选择", 10, 152);
     s_settings_theme_label = make_terminal_label(s_settings_card, "[琥珀]  1/4", 10, 176);
     s_settings_volume_title_label = make_terminal_label(s_settings_card, "音量", 10, 208);
@@ -2374,6 +2613,9 @@ void demo_ble_enter(void)
     s_voice_hint = make_terminal_label(s_voice_panel, "松开按键发送", 10, 100);
     lv_obj_add_flag(s_voice_panel, LV_OBJ_FLAG_HIDDEN);
 
+#ifdef PASSPORT_M5STACK
+    layout_touch_screen(version);
+#endif
     apply_language(PASSPORT_LANGUAGE_ZH_HANS);
     load_ui_preferences();
     apply_theme();
@@ -2412,6 +2654,12 @@ void demo_ble_exit(void)
     }
     ble_stop();
     if (s_screen) {
+#ifdef PASSPORT_M5STACK
+        s_ring = NULL;
+        s_battery_label = NULL;
+        memset(s_controls, 0, sizeof(s_controls));
+        memset(s_control_labels, 0, sizeof(s_control_labels));
+#endif
         lv_obj_delete(s_screen);
         s_screen = NULL;
         s_header_box = NULL;
@@ -2591,3 +2839,24 @@ void demo_ble_key(bsp_btn_t button, bsp_btn_ev_t event)
         schedule_ui_save();
     }
 }
+
+#ifdef PASSPORT_M5STACK
+void demo_ble_touch(bool a, bool b, int x, int y)
+{
+    static passport_press_t press;
+    bool settings = s_companion_page == COMPANION_PAGE_SETTINGS;
+    passport_key_t key = a ? TOUCH_A : b ? TOUCH_B : x < 0 ? TOUCH_NONE :
+                         passport_touch_key(s_round, settings, x, y);
+    passport_key_t active = press.key;
+    passport_action_t action = passport_press_update(&press, key, lv_tick_get());
+    if (active != press.key) style_controls(current_theme(), press.key);
+    if (action == KEY_PRESS) {
+        update_backlight(xTaskGetTickCount(), true);
+    } else if (action != KEY_IDLE) {
+        bsp_btn_t button = active == TOUCH_A ? BSP_BTN_UP : active == TOUCH_B ? BSP_BTN_DOWN : BSP_BTN_OK;
+        bsp_btn_ev_t event = action == KEY_HOLD ? BSP_BTN_LONG : action == KEY_RELEASE ? BSP_BTN_RELEASE :
+                             active == TOUCH_SETTINGS ? BSP_BTN_DOUBLE : BSP_BTN_CLICK;
+        demo_ble_key(button, event);
+    }
+}
+#endif

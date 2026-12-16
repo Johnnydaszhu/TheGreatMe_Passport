@@ -4,6 +4,9 @@
 
 # Build and Test
 
+This page covers the original C3. For ESP32-S3, see the
+[M5Stack build and installation guide](../../boards/m5stack/README.md).
+
 Use ESP-IDF 5.5.3. On a clean machine or when the toolchain is missing, follow
 the [environment bootstrap](environment-setup.md) first.
 

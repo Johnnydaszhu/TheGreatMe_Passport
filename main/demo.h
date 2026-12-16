@@ -32,3 +32,8 @@ void demo_ble_key(bsp_btn_t btn, bsp_btn_ev_t ev);
 
 void demo_low_power_enter(void); void demo_low_power_exit(void);
 void demo_low_power_key(bsp_btn_t btn, bsp_btn_ev_t ev);
+
+#ifdef PASSPORT_M5STACK
+#include <stdbool.h>
+void demo_ble_touch(bool a, bool b, int x, int y);
+#endif

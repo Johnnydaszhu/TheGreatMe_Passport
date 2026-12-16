@@ -8,6 +8,9 @@
 
 ## Jobs
 
+- **M5Stack StopWatch 和 CoreS3** 分别编译两种 S3 固件并核对 PSRAM 模式。
+  本地使用 ESP-IDF 5.5.3 和 S3 工具链运行 `./tools/validate.sh --m5stack`。
+  此检查不发布 S3 固件。
 - **Repository and host checks**：校验 Markdown 相对链接、GitHub Action 完整 SHA、Issue Form 基本结构、依赖锁文件、冲突标记和疑似敏感信息；随后运行 `actionlint` 与 host tests。
 - **ESP-IDF 5.5.3 firmware**：在全新隔离的构建/配置目录中，使用 ESP-IDF 5.5.3 / ESP32-C3 运行 `./tools/validate.sh --firmware`，验证编译、0x0 合并固件及其中三个映像的偏移和内容，并保留 7 天 Actions artifact。
 

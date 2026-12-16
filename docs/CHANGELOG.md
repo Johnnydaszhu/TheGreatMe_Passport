@@ -6,6 +6,11 @@
 
 ## Unreleased
 
+- Add experimental StopWatch and CoreS3 / CoreS3-SE builds. The round
+  layout shows progress on the rim. Both layouts support on-screen voice
+  controls, settings and the same TheGreatMe BLE service. See the
+  [M5Stack guide](../boards/m5stack/README.md) before choosing an image.
+
 - The Passport plays a short tone for a received message and two rising tones for a saved log.
   Two falling tones signal a failed request, a rejected log or an unavailable host.
   The companion app can show a membership or quota notice on the Passport.

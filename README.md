@@ -4,14 +4,29 @@
 
 # TheGreatMe Passport
 
-Open firmware that turns a FoloToy AI Passport into a pocket voice
-terminal for TheGreatMe. It shows your goals and Daily Insight, saves logs, records messages
-for Headquarters, and receives text and voice replies from the TheGreatMe app
-on iPhone, iPad or Mac.
+Turn an ESP32 voice device into a pocket terminal for TheGreatMe. View goals
+and insights, record a log or talk to Headquarters. The companion app on
+iPhone, iPad or Mac handles speech recognition, AI replies and sync over BLE.
+
+## Choose your device
+
+| Hardware | Project | Status |
+| --- | --- | --- |
+| FoloToy AI Passport | [ESP32-C3](#folotoy-ai-passport) | Original firmware with BLE Recovery |
+| M5Stack StopWatch | [Round ESP32-S3 build](boards/m5stack/README.md) | Experimental, awaiting device tests |
+| M5Stack CoreS3 and CoreS3-SE | [Landscape ESP32-S3 build](boards/m5stack/README.md) | Experimental, awaiting device tests |
+
+![Off-screen StopWatch preview with sample data](assets/images/m5stack-stopwatch.png)
+
+**Choose the matching build before flashing.** StopWatch and CoreS3 need
+different memory settings. Follow the [M5Stack guide](boards/m5stack/README.md)
+for those devices. The instructions below apply only to FoloToy.
+
+## FoloToy AI Passport
 
 ![AI Passport terminal controls](assets/images/thegreatme-passport-terminal-callouts-16x9.png)
 
-## Build it with one prompt
+### Build it with one prompt
 
 Copy this entire prompt into Codex, Claude Code, Cursor, or another coding agent:
 
@@ -35,7 +50,7 @@ Work autonomously and request permission only when the environment requires it.
 Do not change product behavior, commit, or push unless I explicitly ask.
 ```
 
-## Everyday controls
+### Everyday controls
 
 - Hold the left button to power on or off.
 - After 30 seconds without interaction, the screen dims. At 90 seconds the
@@ -56,7 +71,7 @@ Do not change product behavior, commit, or push unless I explicitly ask.
   **OK** to change theme, and double-press **OK** to return. Volume is saved
   after a short pause and used for replies and recording cues after restart.
 
-## Output and safety
+### Output and safety
 
 - `build/FoloToy-AI-Passport-full.bin` — verified merged image for distribution.
 - `build/FoloToy-AI-Passport.bin` — application image for safe app-only flashing.

@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.16)
+# The RAM bus is configured before M5Unified can identify the board.
+if(NOT PASSPORT_BOARD MATCHES "^(StopWatch|CoreS3)$")
+    message(FATAL_ERROR "Use -D PASSPORT_BOARD=StopWatch or -D PASSPORT_BOARD=CoreS3")
+endif()
+set(IDF_TARGET esp32s3)
+set(SDKCONFIG "${CMAKE_BINARY_DIR}/sdkconfig.${PASSPORT_BOARD}")
+set(SDKCONFIG_DEFAULTS "sdkconfig.defaults;sdkconfig.${PASSPORT_BOARD}")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(TheGreatMe-${PASSPORT_BOARD})

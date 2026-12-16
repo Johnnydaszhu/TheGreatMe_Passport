@@ -60,3 +60,15 @@ jobs:
           path: build/FoloToy-AI-Passport-full.bin
           if-no-files-found: error
           retention-days: 7
+
+  m5stack:
+    name: M5Stack StopWatch and CoreS3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Build both ESP32-S3 memory configurations
+        uses: espressif/esp-idf-ci-action@9d38657f3d789ca759b2b37aaf5ceffbc42c4f0d # v1
+        with:
+          esp_idf_version: v5.5.3
+          target: esp32s3
+          command: ./tools/validate.sh --m5stack

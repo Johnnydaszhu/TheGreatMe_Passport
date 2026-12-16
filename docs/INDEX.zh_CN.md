@@ -17,6 +17,7 @@
 | [contribution/commit-and-pr.zh_CN.md](./contribution/commit-and-pr.zh_CN.md) | 协作规范 | authoritative | 提交规范 + 提交与 PR 约定 |
 | [development/README.zh_CN.md](./development/README.zh_CN.md) | 工程规范索引 | authoritative | 通用工程开发规范（构建验证、代码约定） |
 | [development/environment-setup.zh_CN.md](./development/environment-setup.zh_CN.md) | 工程规范 | authoritative | AI 全新机器环境引导、国际与中国大陆下载线路 |
+| [M5Stack](../boards/m5stack/README.zh_CN.md) | 移植指南 | authoritative | StopWatch 和 CoreS3 的配置、操作与验证 |
 | [development/build-and-test.zh_CN.md](./development/build-and-test.zh_CN.md) | 工程规范 | authoritative | 构建与验证（ESP-IDF 命令、逻辑测试、改动验证要求） |
 | [development/ble-recovery-compatibility.zh_CN.md](./development/ble-recovery-compatibility.zh_CN.md) | 工程规范 | authoritative | 小程序 BLE 固件产物、分区与 bootloader 兼容契约 |
 | [development/coding-conventions.zh_CN.md](./development/coding-conventions.zh_CN.md) | 工程规范 | authoritative | 代码约定（语言风格、复用、注释、测试同步、资源约束） |

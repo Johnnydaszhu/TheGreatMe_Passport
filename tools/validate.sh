@@ -5,7 +5,7 @@ mode="${1:---all}"
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {
-    echo "Usage: $0 [--all|--static|--firmware]" >&2
+    echo "Usage: $0 [--all|--static|--firmware|--m5stack]" >&2
 }
 
 run_static_checks() {
@@ -48,6 +48,9 @@ run_static_checks() {
         tests/test_adpcm.c main/adpcm.c \
         -o "${test_dir}/test_adpcm"
     "${test_dir}/test_adpcm"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain -Icomponents/bsp/include \
+        -DPASSPORT_M5STACK=1 tests/test_passport_touch.c -o "${test_dir}/test_passport_touch"
+    "${test_dir}/test_passport_touch"
     python3 tests/test_verify_firmware.py
     rm -rf "${test_dir}"
     echo "Host tests: PASS"
@@ -88,6 +91,17 @@ case "${mode}" in
         ;;
     --static)
         run_static_checks
+        ;;
+    --m5stack)
+        # Keep the original default gate usable with only the C3 toolchain.
+        cd boards/m5stack
+        for board in StopWatch CoreS3; do
+            idf.py -B "build/${board}" -D "PASSPORT_BOARD=${board}" build
+            test -s "build/${board}/TheGreatMe-${board}.bin"
+        done
+        grep -qx 'CONFIG_SPIRAM_MODE_OCT=y' build/StopWatch/sdkconfig.StopWatch
+        grep -qx 'CONFIG_SPIRAM_MODE_QUAD=y' build/CoreS3/sdkconfig.CoreS3
+        echo "M5Stack firmware builds: PASS"
         ;;
     --firmware)
         run_firmware_checks
