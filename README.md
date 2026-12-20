@@ -4,12 +4,42 @@
 
 # TheGreatMe Passport
 
-Open firmware that turns a FoloToy AI Passport into a pocket task and voice
-terminal for TheGreatMe. It shows your goals and daily tasks, records messages
-for Headquarters, and receives text and voice replies from the TheGreatMe app
-on iPhone, iPad or Mac.
+Turn AI Passport into a pocket terminal for TheGreatMe. Hold **UP** to talk to HQ or
+**DOWN** to save a log. The dashboard shows your goals and next action. Scheduled
+reminders already on the Passport work offline.
 
-![AI Passport terminal controls](assets/images/thegreatme-passport-terminal-callouts-16x9.png)
+[Download firmware 0.5](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/latest) ·
+[AI Passport Community](https://ai-passport.folotoy.cn/plays/134/) ·
+[Changelog](docs/CHANGELOG.md)
+
+## Connect and use
+
+Hold the left button to power on. Enable **AI Passport** in TheGreatMe settings on
+your iPhone, iPad or Mac and accept the Bluetooth pairing prompt. Double-press OK
+to check the connected device and firmware version **0.5** in Settings. Double-press
+again to return. Voice, logging and sync require a compatible app. Only scheduled
+reminders already synced to the terminal can fire offline.
+
+| Control | Result |
+| --- | --- |
+| Tap UP on the dashboard | Cycle through weekly, annual and monthly goals |
+| Tap DOWN on the dashboard | Page through your directive, today's logs and daily insight, then wrap to the first card |
+| Hold UP, speak after the cue and release | HQ replies in text and audio. Tap UP to stop playback. Tap an arrow after playback to return home |
+| Hold DOWN, speak after the cue and release | Save the transcript in the app without requesting a reply or creating a task or reminder |
+| Press OK | Switch themes. You can also pick a screen color in the app |
+| Double-press OK | Enter or exit Settings. Use UP and DOWN there to adjust volume in 10% steps. Zero mutes audio. Changes save automatically |
+
+- One tone confirms message delivery, two rising tones confirm a saved log and two
+  falling tones signal failure. Wait for the recording cue during reconnection.
+- A directive appears first when available. Today's logs follow, newest first,
+  one card per log. The device shows up to 32 cards. The app keeps the full transcripts.
+- A compatible iPhone or iPad app can sync up to eight scheduled action reminders
+  for the next seven days. A reminder wakes the screen. Tap a front button to dismiss it.
+  The chime stays silent during recording, playback or mute. After restarting the
+  Passport, reconnect to sync the schedule again.
+- The screen dims after 30 idle seconds and the backlight turns off after 90.
+  Bluetooth stays available. The first key wakes the screen and performs its
+  action. Hold the left button to power off.
 
 ## Build it with one prompt
 
@@ -35,22 +65,15 @@ Work autonomously and request permission only when the environment requires it.
 Do not change product behavior, commit, or push unless I explicitly ask.
 ```
 
-## Everyday controls
-
-- Hold the left button to power on or off.
-- Hold **UP** to talk to Headquarters; short-press it to stop a playing reply.
-- Hold **DOWN** to capture and organize a task.
-- Short-press **UP/DOWN** to move between tasks.
-- Short-press **OK** to change theme; double-press it to open Settings. A custom
-  screen color can be picked in TheGreatMe settings.
-
 ## Output and safety
 
 - `build/FoloToy-AI-Passport-full.bin` — verified merged image for distribution.
 - `build/FoloToy-AI-Passport.bin` — application image for safe app-only flashing.
-- Never erase a provisioned Passport; its identity and permanent Recovery must remain.
+- Use the mini-program Recovery installer for routine updates on a paired device.
+  A USB write of the full image from `0x0` clears Bluetooth bonds and local settings.
+  Never erase the entire flash. Preserve device identity and permanent Recovery.
 
-The TheGreatMe app (iPhone, iPad or Mac) is required for synchronization, recognition, AI
+TheGreatMe (iPhone, iPad or Mac) is required for synchronization, recognition, AI
 replies, and reply audio. Detailed setup, protocol, hardware, and contribution
 documentation lives in [`docs/`](docs/). This downstream project is based on
 [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport) and uses the

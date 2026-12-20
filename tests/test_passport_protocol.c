@@ -4,8 +4,75 @@
 
 #include "passport_protocol.h"
 
+static void test_dialogue_recovery(void)
+{
+    passport_board_t board = {0};
+    const char question[] = "Q:第二个问题\nS:H\n";
+    const char answer[] = "A:这是回复\n";
+    const char denied[] = "A:请检查会员或额度\nS:E\n";
+    assert(passport_board_apply(&board, (const uint8_t *)question, strlen(question)));
+    assert(passport_board_apply(&board, (const uint8_t *)denied, strlen(denied)));
+    assert(board.dialogue_status == PASSPORT_DIALOGUE_ERROR);
+    assert(strcmp(board.dialogue_answer, "请检查会员或额度") == 0);
+    assert(passport_board_apply(&board, (const uint8_t *)"S:T\n", 4));
+    assert(!passport_dialogue_expire(&board, 29999, false));
+    assert(passport_dialogue_expire(&board, 30000, false));
+    assert(board.dialogue_status == PASSPORT_DIALOGUE_ERROR);
+    assert(passport_board_apply(&board, (const uint8_t *)question, strlen(question)));
+    assert(passport_board_apply(&board, (const uint8_t *)"P:80\n", 5));
+    assert(!passport_dialogue_expire(&board, 59999, false));
+    assert(passport_dialogue_expire(&board, 60000, false));
+    assert(!passport_dialogue_expire(&board, 61000, false));
+    assert(strcmp(board.dialogue_user, "第二个问题") == 0);
+    // Late text is usable even if S:A was lost. Idle links keep their answers.
+    assert(passport_board_apply(&board, (const uint8_t *)answer, strlen(answer)));
+    assert(board.dialogue_status == PASSPORT_DIALOGUE_ANSWERED);
+    assert(!passport_dialogue_expire(&board, UINT32_MAX, true));
+    assert(strcmp(board.dialogue_answer, "这是回复") == 0);
+    assert(passport_board_apply(&board, (const uint8_t *)question, strlen(question)));
+    assert(board.dialogue_answer[0] == '\0');
+    assert(passport_dialogue_expire(&board, 1, true));
+    assert(board.dialogue_status == PASSPORT_DIALOGUE_ERROR);
+    assert(board.progress == 80);
+}
+
+static void test_passport_dashboard(void)
+{
+    unsigned scope = 0;
+    assert((scope = passport_next_goal(scope)) == 2);
+    assert((scope = passport_next_goal(scope)) == 1);
+    assert(passport_next_goal(scope) == 0);
+    passport_insight_t card = {0};
+    passport_insight_next(&card);
+    assert(!card.count && !card.index && !card.synced);
+    const char first[] = "I:第一条\n";
+    const char next[] = "i:下一页\n";
+    assert(!passport_insight_apply(&card, (const uint8_t *)next, strlen(next)));
+    assert(passport_insight_apply(&card, (const uint8_t *)first, strlen(first)));
+    passport_insight_next(&card);
+    assert(card.synced && card.count == 1 && card.index == 0);
+    assert(passport_insight_apply(&card, (const uint8_t *)next, strlen(next)));
+    passport_insight_next(&card);
+    assert(card.index == 1 && strcmp(card.pages[card.index], "下一页") == 0);
+    assert(passport_next_goal(0) == 2 && card.index == 1);
+    passport_insight_next(&card);
+    assert(!card.index && strcmp(card.pages[card.index], "第一条") == 0);
+    uint8_t too_long[PASSPORT_INSIGHT_PAGE_BYTES + 4];
+    memset(too_long, 'a', sizeof(too_long));
+    too_long[0] = 'I'; too_long[1] = ':'; too_long[sizeof(too_long) - 1] = '\n';
+    assert(!passport_insight_apply(&card, too_long, sizeof(too_long)));
+    assert(card.count == 2);
+    for (unsigned i = 2; i < PASSPORT_INSIGHT_PAGE_COUNT; i++)
+        assert(passport_insight_apply(&card, (const uint8_t *)next, strlen(next)));
+    assert(!passport_insight_apply(&card, (const uint8_t *)next, strlen(next)));
+    assert(passport_insight_apply(&card, (const uint8_t *)"I:\n", 3));
+    assert(!card.count && !card.index && card.synced);
+}
+
 int main(void)
 {
+    test_passport_dashboard();
+    test_dialogue_recovery();
     passport_board_t board = { 0 };
     const char full[] =
         "P:42\nY:Build a durable product\nM:Ship the companion\nW:Finish this week's prototype\n"

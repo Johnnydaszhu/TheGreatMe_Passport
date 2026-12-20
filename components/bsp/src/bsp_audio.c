@@ -8,6 +8,7 @@
 #include "es8311_codec.h"
 #include "driver/i2s_std.h"
 #include "esp_log.h"
+#include "esp_check.h"
 
 static const char *TAG = "bsp_audio";
 
@@ -63,11 +64,7 @@ static esp_err_t i2s_full_duplex_init(void) {
     if ((e = i2s_channel_init_std_mode(s_rx, &std)) != ESP_OK) {
         ESP_LOGE(TAG, "i2s rx 初始化失败: %s", esp_err_to_name(e)); return e;
     }
-    // esp_codec_dev_open 内部重配前会先 i2s_channel_disable,而 disable 要求通道处于
-    // RUNNING;刚 init 的通道是 READY,会打一条 "channel has not been enabled yet" 错误日志。
-    // 这里先 enable 一次让那次 disable 合法(此时 codec 未配,不出声)。
-    i2s_channel_enable(s_tx);
-    i2s_channel_enable(s_rx);
+    // Leave both DMA channels in READY until a recording or playback starts.
     return ESP_OK;
 }
 
@@ -122,17 +119,24 @@ esp_err_t bsp_audio_init(void) {
     return ESP_OK;
 }
 
+void bsp_audio_standby(void) {
+    if (!s_opened) return;
+    esp_codec_dev_close(s_dev);
+    s_opened = false;
+    ESP_LOGI(TAG, "codec 待机");
+}
+
 esp_err_t bsp_audio_set_format(uint32_t hz, uint8_t bits, uint8_t ch) {
     if (!s_dev) return ESP_ERR_INVALID_STATE;
     if (s_opened && s_hz == hz && s_bits == bits && s_ch == ch) return ESP_OK;   // 同格式复用
 
-    if (s_opened) {
-        esp_codec_dev_close(s_dev);
-        s_opened = false;
-        // close 把 I2S 通道退回 READY,而接下来的 open 内部又会 disable 一次 →
-        // 会打 "channel has not been enabled yet"。补一次 enable 让它合法。
-        if (s_tx) i2s_channel_enable(s_tx);
-        if (s_rx) i2s_channel_enable(s_rx);
+    bsp_audio_standby();
+    // esp_codec_dev_open disables the channels before reconfiguring them.
+    // Start them here so that first use and wake from standby both work.
+    ESP_RETURN_ON_ERROR(i2s_channel_enable(s_tx), TAG, "I2S TX 启动失败");
+    if (i2s_channel_enable(s_rx) != ESP_OK) {
+        i2s_channel_disable(s_tx);
+        return ESP_FAIL;
     }
 
     esp_codec_dev_sample_info_t fs = {
@@ -143,7 +147,13 @@ esp_err_t bsp_audio_set_format(uint32_t hz, uint8_t bits, uint8_t ch) {
         .mclk_multiple = 0,          // 0 → 驱动按默认 256xfs 取 MCLK
     };
     int r = esp_codec_dev_open(s_dev, &fs);
-    if (r != 0) { ESP_LOGE(TAG, "esp_codec_dev_open 失败: %d", r); return ESP_FAIL; }
+    if (r != 0) {
+        ESP_LOGE(TAG, "esp_codec_dev_open 失败: %d", r);
+        esp_codec_dev_close(s_dev);
+        i2s_channel_disable(s_rx);
+        i2s_channel_disable(s_tx);
+        return ESP_FAIL;
+    }
 
     // ⚠ open 之后【不要】手动覆写 ES8311 的时钟分频寄存器(REG01~06):
     //   驱动已按采样率与 MCLK 精确算好,覆写会导致 ADC/DAC 时序错乱、录音回放全是杂音。

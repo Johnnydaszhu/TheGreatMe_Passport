@@ -41,6 +41,14 @@ run_static_checks() {
         -o "${test_dir}/test_passport_theme"
     "${test_dir}/test_passport_theme"
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
+        tests/test_passport_reminder.c main/passport_reminder.c \
+        -o "${test_dir}/test_passport_reminder"
+    "${test_dir}/test_passport_reminder"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
+        tests/test_passport_settings.c \
+        -o "${test_dir}/test_passport_settings"
+    "${test_dir}/test_passport_settings"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
         tests/test_adpcm.c main/adpcm.c \
         -o "${test_dir}/test_adpcm"
     "${test_dir}/test_adpcm"

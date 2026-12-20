@@ -124,6 +124,50 @@ static bool parse_language(const uint8_t *text, size_t len, passport_language_t 
     return true;
 }
 
+bool passport_insight_apply(passport_insight_t *insight, const uint8_t *payload, size_t len)
+{
+    if (!insight || !payload || len < 3 || payload[1] != ':' || payload[len - 1] != '\n') return false;
+    const size_t bytes = len - 3;
+    if (bytes > PASSPORT_INSIGHT_PAGE_BYTES || memchr(payload + 2, '\0', bytes)) return false;
+    if (payload[0] == 'I') {
+        insight->synced = true;
+        insight->index = 0;
+        insight->count = 0;
+        if (!bytes) return true;
+    } else if (payload[0] != 'i' || !bytes || !insight->count || insight->count >= PASSPORT_INSIGHT_PAGE_COUNT) {
+        return false;
+    }
+    char *page = insight->pages[insight->count++];
+    memcpy(page, payload + 2, bytes);
+    page[bytes] = '\0';
+    return true;
+}
+
+void passport_insight_next(passport_insight_t *insight)
+{
+    if (insight && insight->count) insight->index = (insight->index + 1) % insight->count;
+}
+
+unsigned passport_next_goal(unsigned scope)
+{
+    // Localized titles are stored as week, month, year. Start on this week.
+    return scope == 0 ? 2 : scope - 1;
+}
+
+bool passport_dialogue_expire(passport_board_t *board, uint32_t elapsed_ms, bool disconnected)
+{
+    if (!board) return false;
+    uint32_t limit_ms;
+    switch (board->dialogue_status) {
+    case PASSPORT_DIALOGUE_TRANSCRIBING: limit_ms = 30000; break;
+    case PASSPORT_DIALOGUE_THINKING: limit_ms = 60000; break;
+    default: return false;
+    }
+    if (!disconnected && elapsed_ms < limit_ms) return false;
+    board->dialogue_status = PASSPORT_DIALOGUE_ERROR;
+    return true;
+}
+
 bool passport_board_apply(passport_board_t *board, const uint8_t *payload, size_t len)
 {
     if (!board || !payload || len == 0 || len > PASSPORT_BOARD_PAYLOAD_CAP) return false;
@@ -189,10 +233,13 @@ bool passport_board_apply(passport_board_t *board, const uint8_t *payload, size_
                 break;
             case 'Q':
                 if (!copy_dialogue_text(next.dialogue_user, value, value_len)) return false;
+                if (value_len) next.dialogue_answer[0] = '\0';
                 changed = true;
                 break;
             case 'A':
                 if (!copy_dialogue_text(next.dialogue_answer, value, value_len)) return false;
+                // A: and S:A are separate writes. The answer itself ends the wait.
+                if (value_len) next.dialogue_status = PASSPORT_DIALOGUE_ANSWERED;
                 changed = true;
                 break;
             case 'S':

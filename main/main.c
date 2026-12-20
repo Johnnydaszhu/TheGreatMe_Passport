@@ -47,6 +47,7 @@ static int  s_active = -1;         // 当前所在演示页;-1 = 在菜单
 // AI Passport 发布助手的只读抓屏协议。抓屏时复用 LVGL 已有的
 // 20 行刷新缓冲，不常驻额外整屏副本，也不读写用户数据或设备设置。
 #define SCREENSHOT_COMMAND "FAP_SCREENSHOT_V1"
+#define REMINDER_COMMAND "FAP_REMINDER_V1 "
 #define SCREENSHOT_HEADER "FAP_SCREENSHOT_V1 240 320 RGB565LE 153600\n"
 
 typedef enum {
@@ -148,7 +149,7 @@ static void screenshot_send(void) {
 
 static void screenshot_command_task(void *arg) {
     (void)arg;
-    char line[32];
+    char line[160];
     size_t length = 0;
 
     while (true) {
@@ -160,7 +161,17 @@ static void screenshot_command_task(void *arg) {
         if (ch == '\r') continue;
         if (ch == '\n') {
             line[length] = '\0';
-            if (strcmp(line, SCREENSHOT_COMMAND) == 0) screenshot_send();
+            const size_t prefix = sizeof(REMINDER_COMMAND) - 1;
+            if (strcmp(line, SCREENSHOT_COMMAND) == 0) {
+                screenshot_send();
+            } else if (length > prefix && length + 1 < sizeof(line) &&
+                       strncmp(line, REMINDER_COMMAND, prefix) == 0) {
+                // Same line the app writes over BLE, e.g. "Z:10|test" or "X:test".
+                line[length] = '\n';
+                if (!demo_ble_reminder_line(line + prefix, length + 1 - prefix)) {
+                    ESP_LOGW(TAG, "串口提醒未接受");
+                }
+            }
             length = 0;
             continue;
         }

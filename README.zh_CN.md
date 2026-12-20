@@ -4,11 +4,33 @@
 
 # TheGreatMe Passport
 
-这套开源固件把 FoloToy AI Passport 变成 TheGreatMe 的随身任务与语音终端：显示目标和
-今日任务，向总部发送语音，并通过 iPhone、iPad 或 Mac 上的 TheGreatMe 接收文字与
-语音回复。
+把 AI Passport 变成「伟大的我」的随身特工终端。长按 **↑** 向总部提问，长按 **↓** 记一条日志。
+主屏显示目标进度和行动指示，已经同步的定时提醒离线也能响。
 
-![AI Passport 终端按键说明](assets/images/thegreatme-passport-terminal-callouts-zh-cn-16x9.png)
+[下载 0.5 固件](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/latest) ·
+[AI Passport 社区](https://ai-passport.folotoy.cn/plays/134/) ·
+[更新记录](docs/CHANGELOG.zh_CN.md)
+
+## 连接与使用
+
+长按左侧键开机。在 iPhone、iPad 或 Mac 的「伟大的我」设置中开启 **AI Passport**，
+按系统提示完成蓝牙配对。双击确定键，在设置页确认已连接的设备和固件版本 **0.5**，再双击返回。
+语音、日志和同步需要兼容的新版 App。只有提前同步到终端的定时提醒可以离线触发。
+
+| 操作 | 效果 |
+| --- | --- |
+| 主屏轻按 ↑ | 切换本周、年度和本月目标 |
+| 主屏轻按 ↓ | 翻看行动指示、今天的日志和已有的今日洞察，末页再按回到第一页 |
+| 长按 ↑，听到提示音后说话，松开发送 | 总部用文字和语音回复。播放时轻按 ↑ 停止，回复结束后轻按方向键返回主屏 |
+| 长按 ↓，听到提示音后说话，松开保存 | 原话存进 App 的备忘，不触发总部回复，也不会创建任务或提醒 |
+| 单击确定键 | 切换主题。还可以在 App 中自选屏幕颜色 |
+| 双击确定键 | 进入或退出设置。设置中用 ↑ 和 ↓ 以 10% 为一步调音量，0% 静音，稍候自动保存 |
+
+- 语音消息送达响一声，日志保存成功响两声上扬音，失败响两声下行音。重连时等录音提示再开口。
+- 行动指示有内容时排在最前。当天的日志按时间倒序排列，每条一张卡。终端最多显示 32 张卡，App 保留完整原文。
+- 支持此功能的 iPhone 或 iPad 可同步未来 7 天内最多 8 条定时行动提醒。到点亮屏，轻按任意正面按键收起。
+  录音、播放或静音时不响。终端重启会清空排程，需要重新连接 App 同步。
+- 空闲 30 秒后屏幕变暗，90 秒后关闭背光。蓝牙保持可用，按键唤醒时会直接执行操作。长按左侧键关机。
 
 ## 用一段 Prompt 完成搭建
 
@@ -33,22 +55,14 @@ https://github.com/Johnnydaszhu/TheGreatMe_Passport
 除非我明确要求，否则不要改变产品功能，不要 git commit，也不要 push。
 ```
 
-## 日常操作
-
-- 长按左侧按键开机或关机。
-- 长按**上键**与总部对话；总部语音播放时短按上键可立即停止。
-- 长按**下键**记录并整理任务。
-- 短按**上键/下键**切换任务。
-- 短按**确定键**切换主题；双击确定键才进入设置页面。也可以在 TheGreatMe 设置中自选
-  屏幕颜色。
-
 ## 输出与安全
 
 - `build/FoloToy-AI-Passport-full.bin`：用于分发的已验证合并镜像。
 - `build/FoloToy-AI-Passport.bin`：用于安全应用分区烧录的固件。
-- 不要擦除已经配置的 Passport，必须保留设备身份和永久 Recovery。
+- 已配对的设备建议通过小程序的 Recovery 更新。通过 USB 从 `0x0` 写入合并镜像会清除蓝牙配对和本地设置。
+  不要擦除整片 Flash，必须保留设备身份和永久 Recovery。
 
-任务同步、语音识别、AI 回复和语音播放需要 iPhone、iPad 或 Mac 上的 TheGreatMe。详细的环境配置、
+目标和洞察同步、语音识别、AI 回复和语音播放需要 iPhone、iPad 或 Mac 上的 TheGreatMe。详细的环境配置、
 协议、硬件和贡献文档位于 [`docs/`](docs/)。本项目基于
 [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport)，采用
 [MIT License](LICENSE)。

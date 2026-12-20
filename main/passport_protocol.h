@@ -70,6 +70,24 @@ typedef struct {
     uint32_t theme_color; // 0xRRGGBB when theme_color_state is CUSTOM
 } passport_board_t;
 
+// Cached separately: the transactional board parser also runs on NimBLE's stack.
+#define PASSPORT_INSIGHT_PAGE_BYTES 144
+#define PASSPORT_INSIGHT_PAGE_COUNT 32
+typedef struct {
+    char pages[PASSPORT_INSIGHT_PAGE_COUNT][PASSPORT_INSIGHT_PAGE_BYTES + 1];
+    uint8_t count;
+    uint8_t index;
+    bool synced;
+} passport_insight_t;
+
+// I: replaces the insight (empty clears it), i: appends a page.
+bool passport_insight_apply(passport_insight_t *insight, const uint8_t *payload, size_t len);
+void passport_insight_next(passport_insight_t *insight);
+unsigned passport_next_goal(unsigned scope);
+
+// Release an abandoned wait without discarding the conversation or dropping BLE.
+bool passport_dialogue_expire(passport_board_t *board, uint32_t elapsed_ms, bool disconnected);
+
 // Apply one UTF-8 board update sent by TheGreatMe. The compact wire format is:
 //   P:<0-100>\nY:<year goal>\nM:<month goal>\nW:<week goal>\n
 //   C:<0-5>\n0:<O|B|D><task text>\n ... 4:<O|B|D><task text>\n
