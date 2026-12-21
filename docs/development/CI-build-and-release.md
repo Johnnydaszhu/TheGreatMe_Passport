@@ -4,11 +4,19 @@
 
 # Automated Build and Release
 
-`.github/workflows/build-firmware.yml` builds and publishes firmware for tags and supports manual dispatch. Ordinary branch pushes do not trigger it. Keep this page synchronized with the workflow.
+`.github/workflows/build-firmware.yml` builds and publishes AI Passport firmware for tags other than `v*-ai-buddy` and supports manual dispatch. Ordinary branch pushes do not trigger it. Keep this page synchronized with the workflow.
 
 The build job restores ccache, runs `./tools/validate.sh --firmware` with ESP-IDF 5.5.3 for ESP32-C3, verifies the bootloader at `0x0`, partition table at `0x8000`, application at `0x10000`, 8 MB Flash arguments, and the complete mini-program BLE compatibility contract, then uploads `FoloToy-AI-Passport-full.bin`. A separate least-privilege release job publishes that artifact only for a tag.
 
 All Actions are pinned to full commit SHAs. The build job has `contents: read`; only the tag release job receives `contents: write`.
+
+## AI Buddy releases
+
+Use a separate tag such as `v1.1.0-ai-buddy`. The Passport workflow skips these tags.
+Follow the [XApp build and test guide](../../ai-buddy/README.md#build-and-test),
+then attach only `build/ai-buddy/thegreatme.xapp` to that release. Keep the Passport
+release marked as latest for existing firmware links. Verify the public download
+against the package SHA-256 in the validation report.
 
 ## Browser flashing
 

@@ -12,8 +12,8 @@
 
 ## 安装和连接
 
-1. 按下方步骤构建 `thegreatme.xapp`。AI Buddy 只安装这个应用包。请勿使用 AI Passport 的固件或恢复流程。
-2. 让设备停在时钟页，插上 USB 数据线。在[厂商安装器](https://site.flashbot5.com/install)选择「安装应用」和刚生成的 XApp。根据提示登录，安装器可能会在你的账号下保留安装包。
+1. [直接下载普通版 1.1.0（thegreatme.xapp）](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/download/v1.1.0-ai-buddy/thegreatme.xapp)。无需编译或解压。若打开[发布页](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/tag/v1.1.0-ai-buddy)，请选择 `.xapp` 附件。请勿在 AI Buddy 上使用 Passport 固件或恢复流程。
+2. 让设备停在时钟页，用 USB 数据线连接电脑。打开[厂商网页安装器](https://site.flashbot5.com/install)，选择「安装应用」，连接设备并选择刚下载的 `thegreatme.xapp`。按提示登录，安装器可能会在你的账号下保留安装包。
 3. 断开网页串口，在设备应用列表打开「伟大的我」。在手机、平板或 Mac 上进入「伟大的我」设置并开启 **AI Buddy**。一次启用一台配件。蓝牙名称以 **TGMe** 开头，按提示输入设备显示的配对码。未连接时可按圆键重试。
 
 ## 按键
@@ -31,6 +31,8 @@
 启动时依次查找本周、本月、年度目标，显示第一个有内容的周期。设备只显示摘要，完整记录由配套 App 保存，语音处理和明确要求设置的提醒也由 App 处理。只有长按实体键才会开始录音。XApp 只在设备上保存主题和音量。Buddy 暂不支持主机抢占、主机配色同步和离线响铃。
 
 ## 构建和测试
+
+以下步骤仅供开发者使用。
 
 准备 Python 3.10+、Pillow、fontTools、Node.js 18+ 和 C11 编译器。单独检出[指定版本的 XApp SDK](https://github.com/LightningFive/five-robot-app-docs/tree/sdk-2026.12.04.1)，在本仓库根目录执行以下命令。首次构建会下载 SDK 工具和启动器字体，缓存齐全后可加 `--offline`。
 

@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "**"
+      - "!v*-ai-buddy"
   workflow_dispatch:
 
 permissions:

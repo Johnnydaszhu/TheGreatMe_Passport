@@ -4,13 +4,13 @@
 
 # 自动构建与发布（CI / Build & Release）
 
-本仓库提供一套基于 GitHub Actions 的自动构建与发布流水线，用于在打 tag 时自动编译固件并发布 Release。
+本仓库提供一套基于 GitHub Actions 的自动构建与发布流水线，用于自动编译和发布 AI Passport 固件。
 
 本文件与 `.github/workflows/build-firmware.yml` 一同维护，工作流行为变化时必须同步更新。
 
 ## 触发条件
 
-- **push tag**：当向仓库推送 tag（如 `v1.0.0`、`v0.1.0-feature/xxx`）时触发自动构建，并在构建成功后自动创建 Release（带固件产物）。
+- **push tag**：当向仓库推送除 `v*-ai-buddy` 以外的 tag（如 `v1.0.0`、`v0.1.0-feature/xxx`）时触发自动构建，并在构建成功后自动创建 Release（带固件产物）。
 - **workflow_dispatch**：可在 GitHub Actions 页面手动触发（用于调试/预发布验证）。
 
 > 平时 push 到分支（非 tag）**不会**触发构建；只有打 tag 才会。
@@ -28,6 +28,12 @@
 ## 产物
 
 - `FoloToy-AI-Passport-full.bin`：合并后的完整固件，可直接烧录（唯一产物）。
+
+## AI Buddy 发布
+
+使用 `v1.1.0-ai-buddy` 这样的独立标签。Passport 固件工作流会跳过此类标签。
+按照 [XApp 构建和测试指南](../../ai-buddy/README.zh_CN.md#构建和测试)生成安装包，发布时只附加 `build/ai-buddy/thegreatme.xapp`。
+为兼容已有固件链接，保留 Passport 版本的 Latest 标记。下载公开附件，与验证报告中的 SHA-256 核对。
 
 ## 在线烧录
 

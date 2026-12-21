@@ -4,12 +4,18 @@
 
 # TheGreatMe for AI Passport and AI Buddy
 
-| Device | What to install | Guide |
+| Device | Download | Install and use |
 | --- | --- | --- |
-| AI Buddy X622 | Install the 1.1.0 app `thegreatme.xapp` on the vendor OS | [Build, install and use the round key](ai-buddy/README.md) |
-| AI Passport | Install firmware 0.5 using the existing update procedure | [Connect and use](#connect-and-use) |
+| **AI Buddy X622** | [Download 1.1.0 · thegreatme.xapp](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/download/v1.1.0-ai-buddy/thegreatme.xapp) | [Open web installer](https://site.flashbot5.com/install) · [Illustrated guide](ai-buddy/README.md) |
+| **AI Passport** | [Download firmware 0.5](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/tag/v0.5-thegreatme-passport) | [Connection and controls](#connect-and-use) |
 
-Both work with TheGreatMe. Enable one device at a time. Check the model before installing. The packages are incompatible.
+## AI Buddy quick install
+
+Requires an X622 with XApp API 2.19 and TheGreatMe 6.1 or later. No build is needed. The device keeps its original OS.
+
+1. Download `thegreatme.xapp` above. Leave Buddy on the clock face and connect it to your computer with a USB data cable.
+2. Open the web installer on your computer, choose **Install app**, connect the device and select the downloaded `.xapp`. Do not select the Passport `.bin` firmware.
+3. Disconnect the web serial port after installation. Open **The Great Me** on Buddy, enable **AI Buddy** in TheGreatMe settings on iPhone, iPad or Mac and follow the pairing prompt.
 
 ## AI Passport firmware
 
@@ -17,7 +23,7 @@ Turn AI Passport into a pocket terminal for TheGreatMe. Hold **UP** to talk to H
 **DOWN** to save a log. The dashboard shows your goals and next action. Scheduled
 reminders already on the Passport work offline.
 
-[Download firmware 0.5](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/latest) ·
+[Download firmware 0.5](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/tag/v0.5-thegreatme-passport) ·
 [AI Passport Community](https://ai-passport.folotoy.cn/plays/134/) ·
 [Changelog](docs/CHANGELOG.md)
 

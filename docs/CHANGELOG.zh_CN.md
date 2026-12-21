@@ -6,6 +6,7 @@
 
 ## AI Buddy X622 1.1.0 · 2026-12-21
 
+- [下载普通版 XApp](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/download/v1.1.0-ai-buddy/thegreatme.xapp)，通过[网页安装器](https://site.flashbot5.com/install)直接安装，无需编译。
 - 新增独立的 [AI Buddy 应用](../ai-buddy/README.zh_CN.md)，配合「伟大的我」6.1 查看目标、浏览日志、语音提问、听取回复和记录日志。
 - 轻按圆键展开或收起卡片，长按进入主题和音量设置。仅长按方向键时开始录音。
 - AI Passport 固件仍为 0.5，分区、配对和恢复方式不变。

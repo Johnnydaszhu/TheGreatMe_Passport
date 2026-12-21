@@ -6,6 +6,7 @@
 
 ## AI Buddy X622 1.1.0 · 2026-12-21
 
+- [Download the standard XApp](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/download/v1.1.0-ai-buddy/thegreatme.xapp) and use the [web installer](https://site.flashbot5.com/install) without compiling.
 - Add a standalone [AI Buddy app](../ai-buddy/README.md) for TheGreatMe 6.1. Browse goals and logs, ask questions by voice, listen to replies and save notes.
 - Tap the round key to expand or collapse a card. Hold it for themes and volume. Recording starts only with a long press of an arrow key.
 - AI Passport remains on firmware 0.5 with the same partitions, pairing and recovery behavior.

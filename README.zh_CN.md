@@ -4,19 +4,25 @@
 
 # 伟大的我 · AI Passport 与 AI Buddy
 
-| 设备 | 安装方式 | 使用指南 |
+| 设备 | 下载 | 安装与使用 |
 | --- | --- | --- |
-| AI Buddy X622 | 安装 1.1.0 应用包 `thegreatme.xapp`，保留厂商系统 | [构建、安装与圆键操作](ai-buddy/README.zh_CN.md) |
-| AI Passport | 安装 0.5 固件，按原有方式升级 | [连接与使用](#连接与使用) |
+| **AI Buddy X622** | [下载普通版 1.1.0 · thegreatme.xapp](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/download/v1.1.0-ai-buddy/thegreatme.xapp) | [打开网页安装器](https://site.flashbot5.com/install) · [图文指南](ai-buddy/README.zh_CN.md) |
+| **AI Passport** | [下载 0.5 固件](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/tag/v0.5-thegreatme-passport) | [连接与按键](#连接与使用) |
 
-两种设备可以连接同一个「伟大的我」App，一次启用一台。请先确认机型，安装包不能混用。
+## AI Buddy 快速安装
+
+需要支持 XApp API 2.19 的 X622 和「伟大的我」6.1 或更新版本。无需编译，保留设备原系统。
+
+1. 下载上方的 `thegreatme.xapp`，让 AI Buddy 停在时钟页，用 USB 数据线连接电脑。
+2. 在电脑上打开网页安装器，选择「安装应用」，按提示连接设备，选中刚下载的 `.xapp`。请勿选择 Passport 的 `.bin` 固件。
+3. 安装完成后断开网页串口，在 AI Buddy 的应用列表打开「伟大的我」。在 iPhone、iPad 或 Mac 的「伟大的我」设置里开启 **AI Buddy**，按提示配对。
 
 ## AI Passport 固件
 
 把 AI Passport 变成「伟大的我」的随身特工终端。长按 **↑** 向总部提问，长按 **↓** 记一条日志。
 主屏显示目标进度和行动指示，已经同步的定时提醒离线也能响。
 
-[下载 0.5 固件](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/latest) ·
+[下载 0.5 固件](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/tag/v0.5-thegreatme-passport) ·
 [AI Passport 社区](https://ai-passport.folotoy.cn/plays/134/) ·
 [更新记录](docs/CHANGELOG.zh_CN.md)
 

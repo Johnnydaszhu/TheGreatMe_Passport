@@ -14,11 +14,12 @@ Packaged WASM previews with sample data show the dashboard, expanded goal and se
 
 ## Install and connect
 
-1. Build `thegreatme.xapp` below. Use only the XApp on AI Buddy. Passport
-   firmware and its recovery procedure are for a different device.
-2. With Buddy on the clock face, connect a USB data cable and choose the
-   app installation option in the [vendor installer](https://site.flashbot5.com/install).
-   Select the XApp. Sign in if prompted. The installer may keep a copy in your account.
+1. [Download the standard 1.1.0 app (thegreatme.xapp)](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/download/v1.1.0-ai-buddy/thegreatme.xapp). No compilation or extraction is needed.
+   On the [release page](https://github.com/Johnnydaszhu/TheGreatMe_Passport/releases/tag/v1.1.0-ai-buddy), choose the `.xapp` asset. Do not use Passport firmware or recovery tools on Buddy.
+2. With Buddy on the clock face, connect a USB data cable to your computer.
+   Open the [vendor web installer](https://site.flashbot5.com/install), choose **Install app**,
+   connect the device and select the downloaded `thegreatme.xapp`. Sign in if prompted.
+   The installer may keep a copy in your account.
 3. Disconnect the web serial port. Open **The Great Me** from the device's
    app list. In TheGreatMe settings on your phone, tablet or Mac, enable **AI Buddy**.
    Use one accessory at a time. Look for a Bluetooth name starting with **TGMe**
@@ -43,6 +44,8 @@ press starts recording. The XApp stores just theme and volume on the device.
 Buddy does not take over another host, sync host colors or ring offline reminders.
 
 ## Build and test
+
+These steps are for developers only.
 
 Use Python 3.10+, Pillow, fontTools, Node.js 18+ and a C11 compiler.
 Check out the [pinned XApp SDK](https://github.com/LightningFive/five-robot-app-docs/tree/sdk-2026.12.04.1)
