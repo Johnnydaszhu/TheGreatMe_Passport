@@ -1,0 +1,48 @@
+{
+  "id": "thegreatme",
+  "name": "The Great Me",
+  "version": "1.1.0",
+  "api_major": 2,
+  "api_minor": 19,
+  "permissions": 1799,
+  "linear_memory": 0,
+  "stack": 4096,
+  "event_queue": 8,
+  "tick_ms": 10,
+  "launcher": {
+    "names": {
+      "en": "The Great Me",
+      "zh": "伟大的我"
+    },
+    "icon": "launcher/icon.png",
+    "font": "launcher/app-font.ttf"
+  },
+  "required_exports": [
+    "xapp_init",
+    "xapp_tick",
+    "xapp_event",
+    "xapp_shutdown",
+    "xapp_startup_ready"
+  ],
+  "required_imports": [
+    "log",
+    "input_state",
+    "exit",
+    "gfx_submit",
+    "ble_open",
+    "ble_status",
+    "ble_stop",
+    "ble_read",
+    "ble_send",
+    "pcm_capture_start",
+    "pcm_playback_start",
+    "pcm_read",
+    "pcm_write",
+    "pcm_stop",
+    "pcm_status",
+    "gfx_blit",
+    "storage_read",
+    "storage_write",
+    "resource_read"
+  ]
+}

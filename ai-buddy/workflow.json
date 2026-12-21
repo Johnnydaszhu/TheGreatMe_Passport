@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "template": "ble-session",
+  "capabilities": [
+    "ble",
+    "device",
+    "gfx",
+    "stream",
+    "storage"
+  ],
+  "sources": [
+    "main.c"
+  ],
+  "assets": [],
+  "tests": [
+    {
+      "kind": "python",
+      "path": "tests/test.py", "args": ["{package}", "{work}"]
+    }
+  ],
+  "preview": null
+}

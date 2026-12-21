@@ -2,7 +2,16 @@
   <strong>English</strong> · <a href="README.zh_CN.md">简体中文</a>
 </p>
 
-# TheGreatMe Passport
+# TheGreatMe for AI Passport and AI Buddy
+
+| Device | What to install | Guide |
+| --- | --- | --- |
+| AI Buddy X622 | Install the 1.1.0 app `thegreatme.xapp` on the vendor OS | [Build, install and use the round key](ai-buddy/README.md) |
+| AI Passport | Install firmware 0.5 using the existing update procedure | [Connect and use](#connect-and-use) |
+
+Both work with TheGreatMe. Enable one device at a time. Check the model before installing. The packages are incompatible.
+
+## AI Passport firmware
 
 Turn AI Passport into a pocket terminal for TheGreatMe. Hold **UP** to talk to HQ or
 **DOWN** to save a log. The dashboard shows your goals and next action. Scheduled
@@ -25,7 +34,7 @@ reminders already synced to the terminal can fire offline.
 | Tap UP on the dashboard | Cycle through weekly, annual and monthly goals |
 | Tap DOWN on the dashboard | Page through your directive, today's logs and daily insight, then wrap to the first card |
 | Hold UP, speak after the cue and release | HQ replies in text and audio. Tap UP to stop playback. Tap an arrow after playback to return home |
-| Hold DOWN, speak after the cue and release | Save the transcript in the app without requesting a reply or creating a task or reminder |
+| Hold DOWN, speak after the cue and release | Save the transcript without an HQ reply. With app 6.1, explicitly request a reminder with a task and time to set one |
 | Press OK | Switch themes. You can also pick a screen color in the app |
 | Double-press OK | Enter or exit Settings. Use UP and DOWN there to adjust volume in 10% steps. Zero mutes audio. Changes save automatically |
 

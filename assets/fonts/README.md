@@ -28,3 +28,7 @@ back to `lv_font_terminal_zh_16` for ASCII and Simplified Chinese.
 - Document the source, license, character range, conversion command, and expected destination.
 - Check Flash and internal-RAM impact before adding a font; the ESP32-C3 has no PSRAM.
 - Do not commit fonts whose license does not permit redistribution.
+
+## AI Buddy bitmap font
+
+`PassportMatrix16.b1` contains 7,158 glyphs from Passport Matrix 16, derived from Source Han Sans. Glyphs were rendered at 64 px and sampled with nearest-neighbor scaling to 16 × 16 monochrome pixels. Each record contains a two-byte big-endian Unicode code point followed by 32 bytes of row-major pixels, most significant bit first. The [same SIL Open Font License](SourceHanSans-LICENSE.txt) applies. `ai-buddy/build.py` fills missing glyphs from the SDK font and packages both license notices in the XApp. The Passport firmware does not include this file.

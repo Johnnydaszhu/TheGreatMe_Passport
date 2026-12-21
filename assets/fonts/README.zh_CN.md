@@ -30,3 +30,7 @@
 ## 目录说明
 
 新增字库时请同步更新本索引，并保留来源、许可证与可复现的转换参数。
+
+## AI Buddy 点阵字库
+
+`PassportMatrix16.b1` 为 Passport Matrix 16 的 7,158 个字形，源于思源黑体。按 64 像素渲染后用最近邻取样为 16 × 16 单色点阵。每条记录包含两字节大端 Unicode 码位和 32 字节逐行像素，每行最高位在左。使用[同一份 SIL 开放字体许可](SourceHanSans-LICENSE.txt)。`ai-buddy/build.py` 生成 XApp 字库，用 SDK 字体补齐缺字并打包两份许可。不会写入 Passport 固件。

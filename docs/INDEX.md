@@ -9,6 +9,7 @@ Use this page to discover repository documentation. `authoritative` documents de
 | Document | Purpose | Status |
 | --- | --- | --- |
 | [README.md](README.md) | Project overview and capability contract | authoritative |
+| [AI Buddy X622](../ai-buddy/README.md) | XApp build, installation, pairing and controls | authoritative |
 | [CHANGELOG.md](CHANGELOG.md) | User-visible behavior, compatibility, and release history | authoritative |
 | [brand-and-product.md](brand-and-product.md) | Brand, positioning, official links, and product facts | authoritative |
 | [contribution/README.md](contribution/README.md) | Contribution-document index | authoritative |
