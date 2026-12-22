@@ -57,7 +57,9 @@ Do not change product behavior, commit, or push unless I explicitly ask.
   backlight turns off. Bluetooth stays available. Hold an arrow to record
   directly from standby, or tap it to wake the screen and navigate.
 - Hold **UP** to talk to Headquarters; short-press it to stop a playing reply.
-- Hold **↓** to save a log without a Headquarters reply, task or reminder.
+- Hold **↓** to save a log without a Headquarters reply. With app 6.1 or later,
+  explicitly request a reminder with a task and time to set one. Earlier app
+  versions only save the log.
 - Tap **↑** on the dashboard to cycle through annual, monthly and weekly goals.
 - Tap **↓** to read the next page of today's insight. The last page wraps to the first.
   Each log takes one card, newest first. The host removes speech fillers and
